@@ -1,45 +1,76 @@
-# Supplier-Management-System---Purchasing-
-A web-based Supplier Management System designed to streamline supplier information management, supplier audits, supplier performance evaluation, and Supplier Part Approval (SPA/PPAP) workflows with secure role-based access, approval tracking, and document management.
-# 🏭 Supplier Management System (SMS)
+# 🏭 Supplier Management System – Purchasing
 
-### Smart Supplier Management | Supplier Quality | Audit Tracking | Part Approval
+### Integrated Supplier Management | Procurement | Supplier Quality | Purchasing Automation
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask" />
-  <img src="https://img.shields.io/badge/Database-MS%20SQL%20Server-red?logo=microsoftsqlserver&logoColor=white" />
-  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-orange" />
-  <img src="https://img.shields.io/badge/Status-Active-success" />
-</p>
+\<p align="center">
+&#x20; ![Python]\([https://img.shields.io/badge/Python-3.13-blue?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.13-blue?logo=python\&logoColor=white))
+&#x20; ![Flask]\([https://img.shields.io/badge/Flask-Web_Framework-black?logo=flask](https://img.shields.io/badge/Flask-Web_Framework-black?logo=flask))
+&#x20; ![SQL Server]\([https://img.shields.io/badge/Database-MS_SQL_Server-red?logo=microsoftsqlserver&logoColor=white](https://img.shields.io/badge/Database-MS_SQL_Server-red?logo=microsoftsqlserver\&logoColor=white))
+&#x20; ![Frontend]\([https://img.shields.io/badge/Frontend-HTML5%20%7C%20CSS3%20%7C%20JavaScript-orange](https://img.shields.io/badge/Frontend-HTML5%20%7C%20CSS3%20%7C%20JavaScript-orange))
+&#x20; ![Status]\([https://img.shields.io/badge/Project-Active-success](https://img.shields.io/badge/Project-Active-success))
+\</p>
 
 ---
 
-## 📌 About the Project
+## 📌 Project Overview
 
-The **Supplier Management System (SMS)** is a centralized web-based application developed to simplify, automate, and enhance supplier-related business operations.
+The **Supplier Management System – Purchasing** is an integrated, web-based enterprise application designed to streamline supplier management, procurement operations, purchasing activities, and supplier quality processes through a centralized digital platform.
 
-The system provides an integrated platform for managing supplier information, supplier audits, corrective actions, supplier performance, and Supplier Part Approval processes.
+The system brings multiple business functions together, enabling organizations to efficiently manage supplier sourcing, approved vendors, purchase requisitions, supplier audits, performance evaluations, part approvals, incoming quality assurance, first article inspections, and supplier corrective actions.
 
-Designed with a focus on **efficiency, traceability, data accuracy, and quality management**, it helps streamline departmental workflows and ensures better control over supplier-related activities.
+Developed with a focus on **process automation, operational efficiency, transparency, traceability, and data security**, the platform helps reduce manual activities, improve workflow coordination, and strengthen supplier and purchasing management.
 
-## ✨ Key Modules & Features
+## 🌟 Core Modules & Functionalities
 
-### 1️⃣ Supplier Information Management
-- Centralized supplier information management.
-- Maintain and update supplier records.
-- Organized supplier details and document tracking.
-- Search, filter, and manage supplier information.
+### 1. 🏠 Home – Centralized Dashboard
 
-### 2️⃣ Supplier Audit Management
-- Manage and track supplier audit activities.
-- Maintain audit records and findings.
-- Corrective Action Request (CAR/SCAR) tracking.
-- Monitor corrective action implementation.
-- Verification and closure tracking.
+- Centralized access to all system modules.
+- User-friendly navigation and dashboard interface.
+- Role-based module visibility.
+- Quick access to important business activities.
 
-### 3️⃣ Supplier Part Approval (SPA)
-- Manage supplier part qualification and approval.
-- Maintain structured part information:
+### 2. 🔍 Supplier Sourcing
+
+- Manage supplier sourcing activities.
+- Maintain supplier information and sourcing records.
+- Organize supplier details for procurement activities.
+- Support supplier identification and evaluation processes.
+
+### 3. 📋 Approved Vendor List (AVL)
+
+- Maintain a centralized Approved Vendor List.
+- Manage and update approved supplier records.
+- Search and filter vendor information.
+- Improve visibility of approved supplier details.
+
+### 4. 🛒 Purchasing Management
+
+- Manage Purchase Requisitions (PR).
+- Support PR-to-PO workflow tracking.
+- Manage quotation submissions and comparisons.
+- Track purchase approval statuses.
+- Generate and manage Purchase Orders.
+- Maintain purchasing records and document history.
+
+### 5. 🔎 Supplier Audit Management
+
+- Create and maintain supplier audit records.
+- Track audit findings and observations.
+- Manage corrective action activities.
+- Monitor verification and closure status.
+- Maintain supplier audit history.
+
+### 6. 📊 Supplier Score Card
+
+- Maintain supplier performance evaluation records.
+- Monitor supplier quality performance.
+- Evaluate supplier-related performance parameters.
+- Support supplier performance monitoring and improvement.
+
+### 7. 📑 Supplier Part Approval (SPA)
+
+- Manage supplier part qualification and approval activities.
+- Maintain structured part and supplier information:
   - Part Number
   - Part Description
   - Supplier Name
@@ -47,131 +78,205 @@ Designed with a focus on **efficiency, traceability, data accuracy, and quality 
   - Internal Qualification Report (CCB#)
   - Supplier PSW/PPAP Document (Signed by SQM)
 - Upload and manage qualification documents.
-- Editable masterlist and detailed record management.
-- Advanced filtering and search functionality.
+- Interactive masterlist and detailed record management.
+- Advanced searching, filtering, and editing.
 - Action-based alerts and notifications.
 
-### 4️⃣ Supplier Performance Management
-- Maintain supplier evaluation records.
-- Monitor supplier quality-related activities.
-- Improve supplier performance visibility.
-- Support supplier quality improvement initiatives.
+### 8. 🧪 Incoming Quality Assurance (IQA)
 
-### 5️⃣ Security & Access Management
-- Role-based access control.
-- Authorized user operations.
-- Secure record management.
-- Controlled editing and approval activities.
+- Manage incoming quality inspection activities.
+- Maintain inspection-related records.
+- Support incoming material quality monitoring.
+- Improve inspection traceability and documentation.
 
-## 🚀 Key Highlights
+### 9. 📝 First Article Inspection (FAI)
 
-| Feature | Benefit |
-|---|---|
-| Centralized Management | All supplier-related information in one place |
-| Digital Documentation | Easy document upload and retrieval |
-| Automated Workflows | Reduced manual coordination |
-| Advanced Filtering | Faster data searching |
-| Approval Tracking | Improved process transparency |
-| Action Alerts | Better activity awareness |
-| Role-Based Security | Controlled access and data protection |
-| Audit Trail | Improved process traceability |
+- Manage First Article Inspection records.
+- Maintain part inspection documentation.
+- Track inspection and qualification activities.
+- Support product quality verification.
+
+### 10. ⚠️ Supplier Corrective Action Request (SCAR)
+
+- Create and manage Supplier Corrective Action Requests.
+- Record supplier quality issues and non-conformities.
+- Track corrective and preventive action implementation.
+- Manage review and verification activities.
+- Monitor corrective action status and closure.
+
+---
+
+## 🚀 Key System Capabilities
+
+| Capability              | Description                                       |
+| :---------------------- | :------------------------------------------------ |
+| Centralized Management  | Integrated supplier and purchasing operations     |
+| Workflow Automation     | Streamlined business processes and approvals      |
+| Role-Based Access       | Controlled access based on user responsibilities  |
+| Document Management     | Centralized upload and management of documents    |
+| Advanced Filtering      | Quick search and organized record retrieval       |
+| Approval Tracking       | Transparent approval status monitoring            |
+| Email Notifications     | Improved communication and workflow awareness     |
+| Audit Trail             | Better activity tracking and traceability         |
+| Interactive Masterlists | Efficient record viewing, editing, and management |
+| Data Security           | Controlled access and secure data handling        |
 
 ## 🛠️ Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend Development |
-| Flask | Web Application Framework |
-| Microsoft SQL Server | Database Management |
-| HTML5 | Web Structure |
-| CSS3 | UI Styling |
-| JavaScript | Dynamic Functionality |
-| Bootstrap | Responsive UI Components |
+| Technology           | Implementation                 |
+| :------------------- | :----------------------------- |
+| Python               | Backend Development            |
+| Flask                | Web Application Framework      |
+| Microsoft SQL Server | Relational Database Management |
+| HTML5                | Frontend Structure             |
+| CSS3                 | UI Design and Styling          |
+| JavaScript           | Dynamic Frontend Functionality |
+| Bootstrap            | Responsive UI Components       |
+| SMTP                 | Email Notifications            |
+
+## 🏗️ System Architecture
+
+```text
+                 SUPPLIER MANAGEMENT SYSTEM
+                             |
+                CENTRALIZED WEB APPLICATION
+                             |
+          -------------------------------------
+          |                                   |
+     SUPPLIER MANAGEMENT                 PURCHASING
+          |                                   |
+     Supplier Sourcing                 Purchase Requisition
+     Approved Vendor List              Quotation Management
+     Supplier Audit                     Purchase Orders
+     Supplier Score Card                PR-to-PO Tracking
+     Supplier Part Approval
+          |
+     SUPPLIER QUALITY
+          |
+     Incoming Quality Assurance (IQA)
+     First Article Inspection (FAI)
+     Supplier Corrective Action (SCAR)
+          |
+          --------------------------------
+                          |
+                  DATABASE MANAGEMENT
+                   Microsoft SQL Server
+```
 
 ## 📂 Project Structure
 
 ```text
-Supplier-Management-System/
+Supplier-Management-System---Purchasing-/
 │
-├── app.py                  # Flask Application
-├── templates/              # HTML Templates
+├── app.py
+│
+├── templates/
+│   ├── dashboard/
+│   ├── supplier_sourcing/
+│   ├── approved_vendor_list/
+│   ├── purchasing/
+│   ├── supplier_audit/
+│   ├── supplier_score_card/
+│   ├── supplier_part_approval/
+│   ├── incoming_quality/
+│   ├── first_article_inspection/
+│   └── supplier_scar/
+│
 ├── static/
-│   ├── css/                # Stylesheets
-│   ├── js/                 # JavaScript Files
-│   └── images/             # Images & Logos
+│   ├── css/
+│   ├── js/
+│   └── images/
 │
-├── uploads/                # Uploaded Documents
-├── requirements.txt        # Python Dependencies
-└── README.md               # Project Documentation
+├── uploads/
+│
+├── requirements.txt
+│
+└── README.md
 ```
 
-*Note: Actual project structure may vary depending on implementation.*
+*Note: The directory structure above illustrates the logical organization of the modules and may differ from the actual implementation.*
 
 ## ⚙️ Installation & Setup
 
-**1. Clone the Repository**
+### 1. Clone Repository
 
 ```bash
-git clone https://github.com/USERNAME/Supplier-Management-System.git
+git clone https://github.com/USERNAME/Supplier-Management-System---Purchasing-.git
 ```
 
-**2. Navigate to the Project**
+### 2. Navigate to Project Directory
 
 ```bash
-cd Supplier-Management-System
+cd Supplier-Management-System---Purchasing-
 ```
 
-**3. Install Dependencies**
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-**4. Configure Database**
+### 4. Configure Database
 
-- Set up Microsoft SQL Server.
-- Configure database connection settings.
-- Create the required database tables.
+- Install and configure Microsoft SQL Server.
+- Create the required database and tables.
+- Configure database connection parameters.
+- Set the required environment variables.
 
-**5. Run the Application**
+### 5. Run Application
 
 ```bash
 python app.py
 ```
 
-Open your browser:
+Access the application through:
 
 ```text
 http://127.0.0.1:5000/
 ```
 
+---
+
 ## 🎯 Project Objectives
 
-- Digitize supplier management operations.
-- Strengthen supplier quality and audit processes.
-- Simplify supplier part approval workflows.
-- Improve document traceability and accessibility.
-- Reduce manual paperwork and repetitive activities.
-- Enhance operational transparency and accountability.
+- Establish a centralized supplier and purchasing management platform.
+- Digitize supplier sourcing and vendor approval activities.
+- Improve purchasing and PR-to-PO process visibility.
+- Strengthen supplier audit and quality management.
+- Simplify supplier part qualification and approval.
+- Improve incoming quality and inspection traceability.
+- Streamline supplier corrective action management.
+- Enhance data security, accountability, and operational efficiency.
 
 ## 🔮 Future Enhancements
 
-- Advanced supplier performance dashboards.
-- Automated email and approval notifications.
-- Supplier quality analytics and reporting.
-- Enhanced audit history and reporting.
-- Integration with purchasing and procurement workflows.
+- Advanced supplier performance analytics.
+- Interactive management dashboards and reports.
+- Enhanced automated approval notifications.
+- Supplier performance trend analysis.
+- Advanced purchasing and supplier quality reporting.
+- Further integration between procurement and supplier quality modules.
+
+---
+
+## 💡 Business Value
+
+The Supplier Management System provides a unified digital environment connecting **Procurement, Purchasing, Supplier Management, and Supplier Quality Assurance**.
+
+By integrating these business processes into a single platform, the system supports better decision-making, improves process visibility, strengthens supplier quality control, and reduces dependency on manual record management.
 
 ---
 
 ## 👨‍💻 Project Development
 
-Developed as part of an initiative to improve supplier quality management, operational efficiency, and digital process automation.
+**Project:** Supplier Management System – Purchasing
 
-**Built with using Python, Flask, and Microsoft SQL Server.**
+**Technology:** Python | Flask | Microsoft SQL Server
+
+**Focus Areas:** Supplier Management | Procurement | Purchasing | Supplier Quality | Process Automation
+
+*Designed and developed to support efficient, transparent, and digitally managed supplier and purchasing operations.*
 
 ---
 
-<p align="center">
-  ⭐ If you find this project useful, consider giving it a star!
-</p>
+\<p align="center">   \<b>🏭 Connecting Suppliers, Purchasing & Quality Through Digital Transformation.\</b>   \<br>\<br>   ⭐ If you find this project interesting, don't forget to give it a star! \</p>
