@@ -168,7 +168,7 @@ http://127.0.0.1:5000/
 
 Developed as part of an initiative to improve supplier quality management, operational efficiency, and digital process automation.
 
-**Built with ❤️ using Python, Flask, and Microsoft SQL Server.**
+**Built with using Python, Flask, and Microsoft SQL Server.**
 
 ---
 
