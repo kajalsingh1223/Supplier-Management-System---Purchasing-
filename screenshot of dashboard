@@ -1,0 +1,31 @@
+## 📸 Application Screenshots
+
+### 🏠 Home – Centralized Dashboard
+![Home Dashboard](screenshots/01-home-dashboard.png)
+
+### 🔍 Supplier Sourcing
+![Supplier Sourcing](screenshots/02-supplier-sourcing.png)
+
+### 📋 Approved Vendor List
+![Approved Vendor List](screenshots/03-approved-vendor-list.png)
+
+### 🛒 Purchasing Management
+![Purchasing Management](screenshots/04-purchasing.png)
+
+### 🔎 Supplier Audit Management
+![Supplier Audit](screenshots/05-supplier-audit.png)
+
+### 📊 Supplier Score Card
+![Supplier Score Card](screenshots/06-supplier-score-card.png)
+
+### 📑 Supplier Part Approval
+![Supplier Part Approval](screenshots/07-supplier-part-approval.png)
+
+### 🧪 Incoming Quality Assurance (IQA)
+![Incoming Quality Assurance](screenshots/08-incoming-quality.png)
+
+### 📝 First Article Inspection (FAI)
+![First Article Inspection](screenshots/09-first-article-inspection.png)
+
+### ⚠️ Supplier Corrective Action Request (SCAR)
+![Supplier Corrective Action Request](screenshots/10-scar.png)
