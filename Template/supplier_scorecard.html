@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Supplier Rating Scorecard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      padding: 20px;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .card-container {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      border: 3px solid #0052D4;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.25);
+      width: 95%;
+      max-width: 1100px;
+    }
+
+    .header-title {
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      border-radius: 5px;
+      font-size: 26px;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    th, td {
+      border: 1px solid #333;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      gap: 10px;
+    }
+
+    .buttons button {
+      padding: 10px 20px;
+      font-size: 15px;
+      color: white;
+      background-color: #0052D4;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .buttons button:hover {
+      background-color: #003c8f;
+    }
+
+    .buttons .back {
+      background-color: #757575;
+    }
+
+    .buttons .back:hover {
+      background-color: #555;
+    }
+
+    .total-score {
+      font-weight: bold;
+      font-size: 18px;
+      color: #0052D4;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-container">
+    <div class="header-title"><i class="fas fa-star"></i> Supplier Rating Scorecard</div>
+    <form id="scorecard-form">
+      <table>
+        <tr>
+          <td>Supplier Name:</td>
+          <td><input type="text" name="supplier_name" required></td>
+          <td>Material Category:</td>
+          <td><input type="text" name="material_category"></td>
+        </tr>
+        <tr>
+          <td>Document No:</td>
+          <td><input type="text" name="document_no"></td>
+          <td>Rating Period:</td>
+          <td><input type="text" name="rating_period"></td>
+        </tr>
+      </table>
+
+      <table id="rating-table">
+        <thead>
+          <tr>
+            <th>Criteria</th>
+            <th>Description</th>
+            <th>Weight (%)</th>
+            <th>Score (1-10)</th>
+            <th>Weighted Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Quality</td>
+            <td>Defect rates, conformance, material consistency</td>
+            <td><input type="number" value="30" readonly></td>
+            <td><input type="number" min="0" max="10" onchange="calculateWeighted(this)"></td>
+            <td class="weighted">0</td>
+          </tr>
+          <tr>
+            <td>Delivery</td>
+            <td>Lead time, on-time delivery, flexibility</td>
+            <td><input type="number" value="25" readonly></td>
+            <td><input type="number" min="0" max="10" onchange="calculateWeighted(this)"></td>
+            <td class="weighted">0</td>
+          </tr>
+          <tr>
+            <td>Cost Competitiveness</td>
+            <td>Market competitiveness, volume discounts</td>
+            <td><input type="number" value="20" readonly></td>
+            <td><input type="number" min="0" max="10" onchange="calculateWeighted(this)"></td>
+            <td class="weighted">0</td>
+          </tr>
+          <tr>
+            <td>Technical Support</td>
+            <td>Response to queries, assistance in improvement</td>
+            <td><input type="number" value="10" readonly></td>
+            <td><input type="number" min="0" max="10" onchange="calculateWeighted(this)"></td>
+            <td class="weighted">0</td>
+          </tr>
+          <tr>
+            <td>Compliance & Certifications</td>
+            <td>ISO, regulatory adherence</td>
+            <td><input type="number" value="10" readonly></td>
+            <td><input type="number" min="0" max="10" onchange="calculateWeighted(this)"></td>
+            <td class="weighted">0</td>
+          </tr>
+          <tr>
+            <td>Innovation & Improvement</td>
+            <td>Proactive communication, tech contributions</td>
+            <td><input type="number" value="5" readonly></td>
+            <td><input type="number" min="0" max="10" onchange="calculateWeighted(this)"></td>
+            <td class="weighted">0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="total-score">Total Supplier Score: <span id="totalScore">0.00</span></div>
+
+      <div class="buttons">
+        <button type="button" class="back" onclick="window.location.href='/scorecard_dashboard'"><i class="fas fa-arrow-left"></i> Back</button>
+        <button type="submit"><i class="fas fa-check-circle"></i> Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function calculateWeighted(input) {
+      const row = input.closest("tr");
+      const weight = parseFloat(row.cells[2].children[0].value);
+      const score = parseFloat(input.value) || 0;
+      const weightedScore = ((weight / 100) * score).toFixed(2);
+      row.querySelector(".weighted").textContent = weightedScore;
+      updateTotalScore();
+    }
+
+    function updateTotalScore() {
+      let total = 0;
+      const weightedCells = document.querySelectorAll(".weighted");
+      weightedCells.forEach(cell => {
+        total += parseFloat(cell.textContent) || 0;
+      });
+      document.getElementById("totalScore").textContent = total.toFixed(2);
+    }
+
+    document.getElementById("scorecard-form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const form = e.target;
+      const rows = document.querySelectorAll("#rating-table tbody tr");
+      const criteria_entries = Array.from(rows).map(row => {
+        return {
+          criteria: row.cells[0].innerText.trim(),
+          description: row.cells[1].innerText.trim(),
+          weight: row.cells[2].children[0].value,
+          score: row.cells[3].children[0].value
+        };
+      });
+
+      const data = {
+        supplier_name: form.supplier_name.value,
+        material_category: form.material_category.value,
+        document_no: form.document_no.value,
+        rating_period: form.rating_period.value,
+        criteria_entries
+      };
+
+      const response = await fetch("/submit-scorecard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        alert(result.message);
+        form.reset();
+        document.querySelectorAll(".weighted").forEach(cell => cell.textContent = "0");
+        document.getElementById("totalScore").textContent = "0.00";
+      } else {
+        alert("Error: " + result.error);
+      }
+    });
+  </script>
+</body>
+</html>

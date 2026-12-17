@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Supplier Audit Form</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:linear-gradient(135deg,#0052D4,#4364F7,#6FB1FC);
+    min-height:100vh;
+    padding:24px;
+}
+
+/* ================= MAIN CONTAINER ================= */
+
+.container{
+    max-width:980px;
+    margin:auto;
+}
+
+/* ================= FORM WRAPPER ================= */
+
+.form-wrapper{
+    background:#fff;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 15px 35px rgba(0,0,0,0.15);
+}
+
+/* ================= TOP HEADER ================= */
+
+.top-header{
+    background:
+    linear-gradient(135deg,#003C8F,#0052D4,#3B82F6);
+    padding:28px 35px;
+    text-align:center;
+    position:relative;
+}
+
+.top-header::before{
+    content:"";
+    position:absolute;
+    width:180px;
+    height:180px;
+    background:rgba(255,255,255,0.06);
+    border-radius:50%;
+    top:-80px;
+    right:-50px;
+}
+
+/* HEADER */
+
+.header-content{
+    position:relative;
+    z-index:2;
+}
+
+.header-content h1{
+    color:#fff;
+    font-size:28px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.header-content p{
+    color:rgba(255,255,255,0.9);
+    font-size:13px;
+}
+
+/* ================= FORM CARD ================= */
+
+.form-card{
+    padding:32px;
+}
+
+/* ================= SECTION TITLE ================= */
+
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:28px;
+    padding-bottom:12px;
+    border-bottom:1px solid #e8eef7;
+}
+
+.section-title i{
+    color:#0052D4;
+    font-size:16px;
+}
+
+.section-title h2{
+    color:#003C8F;
+    font-size:18px;
+    font-weight:700;
+}
+
+/* ================= GRID ================= */
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:22px;
+}
+
+/* ================= FORM GROUP ================= */
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+    position:relative;
+}
+
+.full-width{
+    grid-column:1 / -1;
+}
+
+/* LABEL */
+
+.form-group label{
+    margin-bottom:8px;
+    font-size:13px;
+    font-weight:600;
+    color:#344054;
+}
+
+/* INPUT WRAPPER */
+
+.input-wrapper{
+    position:relative;
+}
+
+/* ICON */
+
+.input-wrapper i{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#0052D4;
+    font-size:13px;
+}
+
+/* INPUTS */
+
+.input-wrapper input,
+.input-wrapper select,
+.input-wrapper textarea{
+    width:100%;
+    padding:13px 14px 13px 42px;
+    border:1px solid #d7e0ea;
+    border-radius:12px;
+    background:#f8fbff;
+    font-size:13px;
+    outline:none;
+    transition:0.3s;
+}
+
+/* TEXTAREA */
+
+.input-wrapper textarea{
+    min-height:110px;
+    resize:vertical;
+    padding-top:15px;
+}
+
+/* FOCUS */
+
+.input-wrapper input:focus,
+.input-wrapper select:focus,
+.input-wrapper textarea:focus{
+    border-color:#0052D4;
+    background:#fff;
+    box-shadow:0 0 0 4px rgba(0,82,212,0.08);
+}
+
+/* ID FIELD */
+
+.id-field{
+    background:#eef5ff !important;
+    color:#0052D4;
+    font-weight:700;
+}
+
+/* ================= SUGGESTIONS ================= */
+
+.suggestions{
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    background:#fff;
+    border:1px solid #d9e3f0;
+    border-radius:0 0 12px 12px;
+    max-height:170px;
+    overflow-y:auto;
+    z-index:999;
+    display:none;
+    box-shadow:0 8px 18px rgba(0,0,0,0.08);
+}
+
+.suggestions.active{
+    display:block;
+}
+
+.suggestion-item{
+    padding:10px 14px;
+    cursor:pointer;
+    transition:0.2s;
+    font-size:13px;
+}
+
+.suggestion-item:hover{
+    background:#f3f8ff;
+}
+
+/* ================= BUTTONS ================= */
+
+.button-section{
+    margin-top:34px;
+    display:flex;
+    justify-content:flex-end;
+    gap:14px;
+}
+
+/* BUTTON */
+
+.back-btn,
+.submit-btn{
+    border:none;
+    padding:12px 28px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+/* BACK */
+
+.back-btn{
+    background:#eef2f7;
+    color:#344054;
+}
+
+.back-btn:hover{
+    background:#dde4ec;
+}
+
+/* SUBMIT */
+
+.submit-btn{
+    background:
+    linear-gradient(135deg,#0047C2,#0052D4,#3B82F6);
+    color:#fff;
+    box-shadow:0 8px 18px rgba(0,82,212,0.2);
+}
+
+.submit-btn:hover{
+    transform:translateY(-2px);
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:850px){
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+
+@media(max-width:768px){
+
+    body{
+        padding:14px;
+    }
+
+    .top-header{
+        padding:24px 18px;
+    }
+
+    .header-content h1{
+        font-size:22px;
+    }
+
+    .form-card{
+        padding:22px 18px;
+    }
+
+    .button-section{
+        flex-direction:column;
+    }
+
+    .back-btn,
+    .submit-btn{
+        width:100%;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="form-wrapper">
+
+        <!-- ================= HEADER ================= -->
+
+        <div class="top-header">
+
+            <div class="header-content">
+
+                <h1>Supplier Audit Form</h1>
+
+                <p>
+                    Create and manage supplier quality audit records
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- ================= FORM ================= -->
+
+        <div class="form-card">
+
+            <div class="section-title">
+
+                <i class="fas fa-file-signature"></i>
+
+                <h2>Audit Information</h2>
+
+            </div>
+
+            <form id="supplierAuditForm"
+            enctype="multipart/form-data">
+
+                <div class="form-grid">
+
+                    <!-- AUDIT ID -->
+
+                    <div class="form-group">
+
+                        <label>Audit ID</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-file-lines"></i>
+
+                            <input type="text"
+                            id="audit_id_display"
+                            class="id-field"
+                            readonly>
+
+                            <input type="hidden"
+                            id="audit_id"
+                            name="audit_id">
+
+                        </div>
+
+                    </div>
+
+                    <!-- SUPPLIER NAME -->
+
+                    <div class="form-group">
+
+                        <label>Supplier Name</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-building"></i>
+
+                            <input type="text"
+                            name="supplier_name"
+                            placeholder="Enter Supplier Name"
+                            required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LEAD AUDITOR -->
+
+                    <div class="form-group">
+
+                        <label>Lead Auditor</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-user-check"></i>
+
+                            <input type="text"
+                            id="lead_auditor"
+                            name="lead_auditor"
+                            autocomplete="off"
+                            placeholder="Search Lead Auditor"
+                            required>
+
+                        </div>
+
+                        <div id="auditor_suggestions"
+                        class="suggestions"></div>
+
+                    </div>
+
+                                    <!-- AUDIT TYPE -->
+
+                    <div class="form-group">
+
+                        <label>Audit Type</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-list-check"></i>
+
+                            <input type="text"
+                            name="audit_type"
+                            value="Supplier Audit"
+                            readonly
+                            required>
+
+                        </div>
+
+                    </div>
+                    <!-- START DATE -->
+
+                    <div class="form-group">
+
+                        <label>Audit Start Date</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-calendar"></i>
+
+                            <input type="date"
+                            name="audit_start_date"
+                            required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- END DATE -->
+
+                    <div class="form-group">
+
+                        <label>Audit End Date</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-calendar-days"></i>
+
+                            <input type="date"
+                            name="audit_end_date"
+                            required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STANDARD -->
+
+                    <div class="form-group">
+
+                        <label>Standard Audited</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-award"></i>
+
+                            <select name="standard_audited"
+                            required>
+
+                                <option value="">
+                                    Select Standard
+                                </option>
+
+                                <option>ISO 9001</option>
+                                <option>IATF 16949</option>
+                                <option>ISO 14001</option>
+                                <option>ISO 45001</option>
+                                <option>VDA 6.3</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- STATUS -->
+
+                    <div class="form-group">
+
+                        <label>Audit Status</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-chart-line"></i>
+
+                            <select name="audit_status"
+                            required>
+
+                                <option>Open</option>
+                                <option>Planned</option>
+                                <option>Ongoing</option>
+                                <option>Completed</option>
+                                <option>Closed</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- REMARKS -->
+
+                    <div class="form-group full-width">
+
+                        <label>Audit Scope / Remarks</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="fas fa-note-sticky"
+                            style="top:20px;"></i>
+
+                            <textarea
+                            name="remarks"
+                            placeholder="Enter audit scope, remarks or observations"></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- BUTTONS -->
+
+                <div class="button-section">
+
+                    <button type="button"
+                    class="back-btn"
+                    onclick="window.location.href='/SupplierAudit_dashboard'">
+
+                        Back
+
+                    </button>
+
+                    <button type="submit"
+                    class="submit-btn">
+
+                        Create Audit
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+/* ================= LOAD NEXT AUDIT ID ================= */
+
+async function loadNextAuditID(){
+
+    try{
+
+        const response =
+        await fetch('/get_next_audit_id');
+
+        const data = await response.json();
+
+        document.getElementById('audit_id_display').value =
+        data.next_audit_id;
+
+        document.getElementById('audit_id').value =
+        data.next_audit_id;
+
+    }catch(err){
+
+        console.error(err);
+
+    }
+
+}
+
+/* ================= INITIAL LOAD ================= */
+
+loadNextAuditID();
+
+/* ================= SINGLE FORM SUBMIT ================= */
+
+const auditForm =
+document.getElementById('supplierAuditForm');
+
+auditForm.addEventListener('submit', async function(e){
+
+    e.preventDefault();
+
+    const submitBtn =
+    document.querySelector('.submit-btn');
+
+    // Prevent double click
+    submitBtn.disabled = true;
+
+    const formData = new FormData(auditForm);
+
+    try{
+
+        const response =
+        await fetch('/submit_supplier_audit', {
+
+            method:'POST',
+            body:formData
+
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            alert('✅ Supplier Audit submitted successfully');
+
+            // Reset form
+            auditForm.reset();
+
+            // Load next ID
+            await loadNextAuditID();
+
+        }else{
+
+            alert('❌ ' + data.error);
+
+        }
+
+    }catch(err){
+
+        console.error(err);
+
+        alert('❌ Network error');
+
+    }finally{
+
+        submitBtn.disabled = false;
+
+    }
+
+});
+
+</script>
+</body>
+</html>

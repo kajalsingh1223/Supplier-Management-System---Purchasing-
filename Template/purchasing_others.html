@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Purchasing System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #f3f7fd;
+      color: #333;
+      display: flex;
+    }
+    .sidebar {
+      width: 230px;
+      height: 100vh;
+      background: linear-gradient(180deg, #0052D4, #4364F7, #6FB1FC);
+      color: #fff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding-top: 20px;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 20px;
+      color: #FFD700;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    .sidebar ul { list-style: none; padding: 0; }
+    .sidebar ul li {
+      padding: 12px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: background 0.3s, padding-left 0.3s;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      font-size: 14px;
+    }
+    .sidebar ul li:hover {
+      background: rgba(255,255,255,0.15);
+      padding-left: 25px;
+      border-radius: 0 20px 20px 0;
+    }
+    .sidebar ul li i {
+      margin-right: 10px;
+      font-size: 16px;
+      color: #FFD700;
+      transition: transform 0.3s ease;
+    }
+    .sidebar ul li:hover i { transform: scale(1.2) rotate(5deg); }
+    .submenu { display: none; list-style: none; padding-left: 35px; background: rgba(0,0,0,0.1); }
+    .submenu li { padding: 8px 20px; font-size: 13px; display: flex; align-items: center; }
+    .submenu li i { margin-right: 8px; font-size: 13px; color: #FFD700; }
+    .sidebar ul li:hover .submenu { display: block; animation: slideDown 0.4s ease; }
+    .main {
+      margin-left: 230px;
+      padding: 15px;
+      flex: 1;
+      animation: fadeIn 0.7s ease-in-out;
+    }
+    @keyframes fadeIn { from {opacity: 0; transform: translateY(10px);} to {opacity: 1; transform: translateY(0);} }
+    @keyframes slideDown { from {opacity: 0; transform: translateY(-5px);} to {opacity: 1; transform: translateY(0);} }
+    @keyframes zoomIn { from {opacity: 0; transform: scale(0.95);} to {opacity: 1; transform: scale(1);} }
+    @keyframes shake { 0%,100% { transform: rotate(0deg); } 20%{transform:rotate(-15deg);}40%{transform:rotate(15deg);}60%{transform:rotate(-10deg);}80%{transform:rotate(10deg);} }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    h1 { font-size: 26px; font-weight: bold; color: #003C8F; background: #d9e6fd; padding: 12px 18px; border-radius: 10px; text-align: center; border-left: 5px solid #0052D4; box-shadow: 0 4px 10px rgba(0,0,0,0.08); margin:0; flex:1; }
+    .notification { position: relative; margin-left: 15px; cursor: pointer; }
+    .notification i { font-size: 22px; color: #0052D4; transition: transform 0.3s ease; }
+    .notification .badge { position: absolute; top: -6px; right: -6px; background: red; color: white; font-size: 10px; padding: 3px 5px; border-radius: 50%; }
+    .back-in-header { background: linear-gradient(135deg, #4facfe, #00f2fe); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .back-in-header:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .dropdown { display: none; position: absolute; top: 30px; right: 0; background: #fff; border: 1px solid #c9d6f7; border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,0.1); width: 220px; z-index: 10; animation: fadeIn 0.3s ease; }
+    .dropdown ul { list-style: none; margin: 0; padding: 8px; }
+    .dropdown ul li { padding: 8px; font-size: 13px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 6px; }
+    .dropdown ul li:last-child { border-bottom: none; }
+    .dropdown ul li i { color: #0052D4; }
+    .card { background: #fff; border: 1px solid #c9d6f7; border-radius: 10px; padding: 15px; box-shadow: 0 3px 8px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; animation: zoomIn 0.6s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 6px 14px rgba(0,0,0,0.15); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+    .card h3 { font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; color: #003C8F; }
+    .card h3 i { margin-right: 6px; color: #FFD700; }
+    .value { font-size: 18px; font-weight: bold; color: #0052D4; }
+    .small { font-size: 13px; color: #666; }
+    canvas { width: 100% !important; max-height: 150px; }
+    .dynamic-section { margin-top: 20px; animation: fadeIn 0.6s ease; }
+    .dynamic-card { background: #fff; border: 1px solid #c9d6f7; border-left: 5px solid #FFD700; border-radius: 8px; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; animation: slideDown 0.5s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.08); font-size: 13px; transition: transform 0.3s ease; }
+    .dynamic-card:hover { transform: translateX(5px); }
+    .dynamic-card i { font-size: 16px; color: #0052D4; }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>Smart Purchase</h2>
+  <ul>
+    <li onclick="window.location.href='/Dashboard'"><i class="fas fa-file-alt"></i> Purchasing Request</li>
+    <li onclick="window.location.href='/approvedashboard'"><i class="fas fa-industry"></i> Vendor</li>
+    <li><i class="fas fa-money-check-alt"></i> Payments Made</li>
+    <li><i class="fas fa-receipt"></i> Bill
+      <ul class="submenu">
+        <li><i class="fas fa-list"></i> Bill Total</li>
+        <li><i class="fas fa-calendar-day"></i> Last 30 Days</li>
+      </ul>
+    </li>
+    <li><i class="fas fa-file-invoice"></i> Amounts
+      <ul class="submenu">
+        <li><i class="fas fa-clock"></i> Due Amounts</li>
+        <li><i class="fas fa-check"></i> Completed Amounts</li>
+      </ul>
+    </li>
+    <li><i class="fas fa-sticky-note"></i> Slip
+      <ul class="submenu">
+        <li onclick="window.location.href='/download-po'"><i class="fas fa-file-contract"></i> PO</li>
+        <li><i class="fas fa-ellipsis-h"></i> Others</li>
+      </ul>
+    </li>
+    <li onclick="window.location.href='/my-requests'">
+    <i class="fas fa-route"></i> Track My Requests
+</li>
+
+  <li onclick="window.location.href='/approval_dashboard'">
+  <i class="fas fa-user-check"></i> My Approvals
+</li>
+
+  </ul>
+</div>
+
+<div class="main">
+  <div class="header">
+    <div style="display:flex; align-items:center; gap:10px; flex:1;">
+      <button class="back-in-header" onclick="window.location.href='/dashboard'">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1 style="flex:1; max-width:1000px;">Welcome to Smart Purchasing System</h1>
+    </div>
+    <div class="notification" onclick="toggleDropdown()">
+      <i class="fas fa-bell"></i>
+      <span class="badge" id="notificationCount">0</span>
+      <div class="dropdown" id="dropdownMenu"><ul id="notificationList"></ul></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><i class="fas fa-wallet"></i> Payable Summary</h3>
+      <p class="value" id="totalDue">₹ 0</p>
+      <p class="small">Total Due</p>
+      <p id="currentDue">Current Due: ₹ 0</p>
+      <p id="overdue">Overdue: ₹ 0</p>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-file-signature"></i> Open Purchase Orders</h3>
+      <p class="value" id="openPOs">0</p>
+      <p id="totalPOs">Total POs: 0</p>
+      <p id="totalPRs">Total PRs: 0</p>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-exclamation-circle"></i> Immediate Attention</h3>
+      <p id="dueToday">Bill Due Today: ₹ 0</p>
+      <p id="due30Days">Bill Due in 30 Days: ₹ 0</p>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top: 15px;">
+    <div class="card">
+      <h3><i class="fas fa-chart-bar"></i> Top Spending (Vendor)</h3>
+      <canvas id="vendorChart"></canvas>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-box"></i> Most Required Items</h3>
+      <canvas id="itemChart"></canvas>
+    </div>
+  </div>
+
+  <div class="dynamic-section" id="dynamicSection"></div>
+</div>
+
+
+
+<audio
+    id="notificationSound"
+    src="{{ url_for('static', filename='bell_sound.mp3') }}"
+    preload="auto">
+</audio>
+
+<script>
+function toggleDropdown(){
+  const dropdown = document.getElementById('dropdownMenu');
+  dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+}
+
+async function loadDashboardData() {
+  try {
+    const response = await fetch("/api/dashboard-data");
+    const data = await response.json();
+
+    document.getElementById("totalDue").innerText = "₹ " + data.payable_summary.total_due.toLocaleString();
+    document.getElementById("currentDue").innerText = "Current Due: ₹ " + data.payable_summary.current_due.toLocaleString();
+    document.getElementById("overdue").innerText = "Overdue: ₹ " + data.payable_summary.overdue.toLocaleString();
+    document.getElementById("openPOs").innerText = data.open_pos;
+    document.getElementById("totalPOs").innerText = "Total POs: " + data.total_pos;
+    document.getElementById("totalPRs").innerText = "Total PRs: " + data.total_prs;
+
+    // Vendor Chart
+    const vendorCtx = document.getElementById('vendorChart');
+    const vendorLabels = data.vendors.map(v=>{const short=v.name.split(" ")[0]; return short.length>10?short.substring(0,10)+"...":short;});
+    new Chart(vendorCtx,{
+      type:'bar',
+      data:{labels:vendorLabels,datasets:[{label:'Amount Spent (₹)',data:data.vendors.map(v=>v.amount),backgroundColor:['#0052D4','#4364F7','#6FB1FC','#FFD700','#FF8C00']}]},
+      options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{title:function(ctx){return data.vendors[ctx[0].dataIndex].name;}}}},animation:{duration:1200,easing:'easeOutBounce'}}
+    });
+
+    // Item Chart
+    const itemCtx = document.getElementById('itemChart');
+    const itemLabels = data.items.map(i => i.displayName || i.name || i.part_no || "Unknown");
+    const gradientColors = [];
+    const ctx = itemCtx.getContext('2d');
+    const baseColors = ['#FFD700','#0052D4','#4364F7','#6FB1FC','#FF8C00','#7CFC00','#FF69B4','#20B2AA','#BA55D3','#DC143C'];
+    baseColors.forEach(color => { const grad = ctx.createLinearGradient(0,0,0,200); grad.addColorStop(0,color); grad.addColorStop(1,'#ffffff'); gradientColors.push(grad); });
+    new Chart(itemCtx,{
+      type:'doughnut',
+      data:{
+        labels:itemLabels.map(l=>l.length>12?l.substring(0,12)+'...':l),
+        datasets:[{label:'Quantity',data:data.items.map(i=>i.count||0),backgroundColor:gradientColors,borderColor:'#fff',borderWidth:2,hoverOffset:15}]
+      },
+      options:{
+        responsive:true,
+        cutout:'55%',
+        plugins:{
+          tooltip:{callbacks:{title:function(ctx){return itemLabels[ctx[0].dataIndex];},label:function(ctx){return `Quantity: ${ctx.parsed}`;}}}, 
+          legend:{position:'bottom',labels:{boxWidth:14,font:{size:12},padding:10}},
+          datalabels:{color:'#333',display:true,formatter:(v)=>v,font:{weight:'bold',size:12}}
+        },
+        animation:{animateScale:true,animateRotate:true,easing:'easeOutElastic',duration:1500}
+      },
+      plugins:[ChartDataLabels]
+    });
+
+  } catch(e){ console.error(e); }
+}
+
+ // Notifications
+  let lastNotificationIds = new Set();
+  let firstLoad = true;
+  async function loadNotifications() {
+    try {
+      const response = await fetch("/api/notifications");
+      const data = await response.json();
+
+      const list = document.getElementById("notificationList");
+      const badge = document.getElementById("notificationCount");
+
+      list.innerHTML = "";
+      if (data.notifications && data.notifications.length > 0) {
+        const newIds = data.notifications.map(n => `${n.type}-${n.id}`);
+
+        const isNew = !firstLoad &&
+                      newIds.some(id => !lastNotificationIds.has(id));
+    
+
+        if (isNew) {
+
+            const bell = document.querySelector('.notification i');
+            bell.style.animation = "shake 0.5s";
+
+            bell.addEventListener("animationend", () => {
+                bell.style.animation = "";
+            });
+
+            const audio = document.getElementById("notificationSound");
+            audio.pause();
+            audio.currentTime = 0;
+
+            console.log("Trying to play sound...");
+
+            audio.play()
+                .then(() => {
+                    console.log("✅ Sound played");
+                })
+                .catch(err => {
+                    console.error("❌ Sound error:", err);
+                });
+        }
+
+        lastNotificationIds = new Set(newIds);
+        firstLoad = false;
+
+        badge.innerText = data.notifications.length;
+
+        data.notifications.forEach(n => {
+          let url = "#";
+          if (n.type === "PR" || n.type === "PurchaseRequisition") url = `/prform/view/${n.id}`;
+          else if (n.type === "ITAsset") url = `/view-slip/${n.id}`;
+
+          const li = document.createElement("li");
+          li.innerHTML = `<a href="${url}" style="text-decoration:none; color:inherit;">
+              <i class="fas fa-file-alt"></i>
+              <strong>${n.type}</strong> #${n.doc_no} (${n.department}) - ${n.date}
+            </a>`;
+          list.appendChild(li);
+        });
+      } else {
+            badge.innerText = "0";
+            lastNotificationIds.clear();
+            firstLoad = false;
+            list.innerHTML = "<li>No new PRs</li>";
+        }
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+    }
+  }
+
+  // Load on page start
+  window.onload = () => {
+
+    loadDashboardData();
+    loadNotifications();
+
+    // Unlock audio after first user interaction
+    document.body.addEventListener("click", function unlockSound(){
+
+        const audio = document.getElementById("notificationSound");
+
+        audio.play()
+            .then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            })
+            .catch(()=>{});
+
+        document.body.removeEventListener("click", unlockSound);
+
+    }, { once:true });
+
+};
+  setInterval(loadNotifications, 30000);
+
+  // Close dropdown if clicked outside
+  document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('dropdownMenu');
+    const bell = document.querySelector('.notification');
+    if (!bell.contains(event.target)) dropdown.style.display = 'none';
+  });
+</script>
+
+
+
+<script>
+async function loadApprovals() {
+  const section = document.getElementById("approval_section");
+
+  // ADD THESE 4 LINES
+  if (!section) {
+    return;
+  }
+
+  const res = await fetch("/api/my-approvals");
+  const data = await res.json();
+
+  if (!Array.isArray(data)) {
+    section.innerHTML = `<div style="color:red;">Error loading approvals</div>`;
+    return;
+  }
+
+  if (data.length === 0) {
+    section.innerHTML = `
+      <div style="color: green; font-size: 18px;">
+        ✔ No pending approvals.
+      </div>
+    `;
+    return;
+  }
+
+  section.innerHTML = "";
+  data.forEach(item => {
+    section.innerHTML += `
+      <div class="approval-item">
+        <b>${item.module}</b><br>
+        Subject: ${item.subject}<br>
+        Date: ${item.date}<br>
+        Status: ${item.status}<br>
+
+        <a href="${item.pdf_path}" target="_blank">
+          <button>View PDF</button>
+        </a>
+
+        <a href="${item.approve_url}">
+          <button style="background:green;color:white;">Approve</button>
+        </a>
+
+        <a href="${item.reject_url}">
+          <button style="background:red;color:white;">Reject</button>
+        </a>
+
+        <hr>
+      </div>
+    `;
+  });
+}
+
+loadApprovals();
+</script>
+
+</body>
+</html>

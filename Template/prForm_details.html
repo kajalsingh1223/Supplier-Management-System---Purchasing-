@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PR Form Request Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 1000px;
+      background: white;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+      font-size: 26px;
+      font-weight: bold;
+      color: #003C8F;
+      background: #e0e7ff;
+      padding: 16px 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .header i {
+      margin-right: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border: 1px solid #ccc;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+      width: 200px;
+      text-align: left;
+    }
+
+    td {
+      background-color: #f1f5f9;
+    }
+
+    .status {
+      font-weight: bold;
+    }
+
+    .status.approved { color: green; }
+    .status.rejected { color: red; }
+    .status.pending { color: gray; }
+
+    .nested-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .nested-table th, .nested-table td {
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+    }
+
+    .nested-table th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    .nested-table td {
+      background-color: #ffffff;
+    }
+
+    .quotation-button {
+      background-color: #e0ecff;
+      color: #003C8F;
+      border: 1px solid #b3d1ff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-decoration: none;
+      margin: 2px 6px 2px 0;
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      transition: background-color 0.2s ease;
+    }
+
+    .quotation-button:hover {
+      background-color: #d0e0ff;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .back-link a {
+      background: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back-link a:hover {
+      background: #003C8F;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <i class="fas fa-file-alt"></i> PR Form Request Details
+    </div>
+
+    <table>
+      <tr><th>PR Id</th><td>{{ data['document_no'] }}</td></tr>
+      <tr><th>Request No</th><td>{{ data['request_no'] }}</td></tr>
+      <tr><th>Requested By</th><td>{{ data['request_by'] }}</td></tr>
+      <tr><th>Department</th><td>{{ data['department'] }}</td></tr>
+      <tr><th>Machine Details</th><td>{{ data['machine_details'] }}</td></tr>
+      <tr><th>Purpose</th><td>{{ data['items'][0]['purpose'] if data['items'] and data['items'][0]['purpose'] else '-' }}</td></tr>
+      <tr><th>Requested Date</th><td>{{ data['request_date'] }}</td></tr>
+      <tr><th>Approval Status</th>
+        <td>
+              {% if data['level1_status'] == 'Approved' and data['level2_status'] == 'Approved' %}
+        <span class="status approved">✅ Approved</span>
+
+      {% elif data['level1_status'] == 'Rejected' or data['level2_status'] == 'Rejected' %}
+        <span class="status rejected">❌ Rejected</span>
+
+      {% else %}
+        <span class="status pending">
+          {% if data['level1_status'] != 'Approved' %}
+            ⏳ Level 1 Pending
+          {% elif data['level2_status'] != 'Approved' %}
+            ⏳ Level 2 Pending
+          {% else %}
+            ⏳ Pending
+          {% endif %}
+        </span>
+      {% endif %}
+
+        </td>
+      </tr>
+     <tr>
+      <th>Approved By</th>
+      <td>
+        {% if data['level1_approved_by'] and data['level2_approved_by'] %}
+            {{ data['level1_approved_by'] }} / {{ data['level2_approved_by'] }}
+        {% elif data['level1_approved_by'] %}
+            {{ data['level1_approved_by'] }}
+        {% else %}
+            -
+        {% endif %}
+      </td>
+    </tr>
+
+     <tr>
+  <th>Approval Action At</th>
+  <td>
+
+    <!-- Level 1 Time -->
+    <div style="margin-bottom:6px;">
+      <strong>Level 1 :</strong>
+      {% if data['level1_status'] in ['Approved', 'Rejected'] %}
+        {{ data['level1_approved_at'] }}
+      {% else %}
+        <span style="color:gray;">Pending</span>
+      {% endif %}
+    </div>
+
+    <!-- Level 2 Time -->
+    <div>
+      <strong>Level 2 :</strong>
+      {% if data['level2_status'] in ['Approved', 'Rejected'] %}
+        {{ data['level2_approved_at'] }}
+      {% else %}
+        <span style="color:gray;">Pending</span>
+      {% endif %}
+    </div>
+
+  </td>
+</tr>
+
+
+      <tr><th>Required Date</th><td>{{ data['approval_date'] }}</td></tr>
+      <tr><th>Prepared Date</th><td>{{ data['prepared_date'] }}</td></tr>
+
+      <tr><th colspan="2">Items Requested</th></tr>
+      <tr><td colspan="2">
+        {% if data['items'] %}
+        <table class="nested-table">
+          <thead>
+            <tr>
+              <th>Part No</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Qty</th>
+              <th>Unit</th>
+              <th>Purpose</th>
+              <th>Lead Time</th>
+              <th>Approved Quotation</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in data['items'] %}
+            <tr>
+              <td>{{ item.part_no or '-' }}</td>
+              <td>{{ item.name or '-' }}</td>
+              <td>{{ item.desc or '-' }}</td>
+              <td>{{ item.qty or '-' }}</td>
+              <td>{{ item.unit or '-' }}</td>
+              <td>{{ item.purpose or '-' }}</td>
+              <td>{{ item.lead or '-' }}</td>
+              <td>
+                {% if data['quotation_approved_file'] %}
+                  <a class="quotation-button" href="/form_uploads/{{ data['quotation_approved_file'] }}" target="_blank">View</a>
+                {% else %}
+                  <span style="font-size: 12px; color: gray;">No Approved File</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          No items listed.
+        {% endif %}
+      </td></tr>
+
+      <tr><th>Uploaded Quotations</th>
+        <td>
+          {% if data['quotations'] %}
+            {% for file in data['quotations'] %}
+              {% if file %}
+                <a class="quotation-button" href="/form_uploads/{{ file }}" target="_blank">View</a>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            No quotations uploaded.
+          {% endif %}
+        </td>
+      </tr>
+
+    <tr>
+<th>Quotation Status</th>
+<td>
+
+{% if data['quotation_status'] == 'Rejected_Conflict' %}
+
+<span class="status rejected">
+⚠ Rejected (Different quotation selected)
+</span>
+
+{% elif data['quotation_status'] == 'Rejected' %}
+
+<span class="status rejected">
+❌ Rejected by Approver
+</span>
+
+{% elif data['quotation_level1_status'] == 'Approved'
+and data['quotation_level2_status'] == 'Approved'
+and data['quotation_level3_status'] == 'Approved'
+and data['quotation_level4_status'] == 'Approved' %}
+
+<span class="status approved">✅ Approved</span>
+
+{% elif data['quotations'] %}
+
+<span class="status pending">⏳ Pending Approval</span>
+
+{% else %}
+
+<span class="status pending">No Quotation Uploaded</span>
+
+{% endif %}
+
+</td>
+</tr>
+      <tr><th>Request Signature</th><td>{{ data.get('request_signature', '-') }}</td></tr>
+
+     <tr>
+  <th>Manager Approval</th>
+  <td>
+
+    <!-- Level 1 -->
+    <div style="margin-bottom:8px;">
+      <strong>Level 1 :</strong>
+      {% if data['level1_status'] == 'Approved' %}
+        <span style="color:green; font-weight:bold;">
+          Approved by {{ data['level1_approved_by'] }}
+        </span>
+
+      {% elif data['level1_status'] == 'Rejected' %}
+        <span style="color:red; font-weight:bold;">
+          Rejected by {{ data['level1_approved_by'] }}
+        </span>
+
+      {% else %}
+        <span style="color:gray;">Pending</span>
+      {% endif %}
+    </div>
+
+    <!-- Level 2 -->
+    <div>
+      <strong>Level 2 :</strong>
+      {% if data['level2_status'] == 'Approved' %}
+        <span style="color:green; font-weight:bold;">
+          Approved by {{ data['level2_approved_by'] }}
+        </span>
+
+      {% elif data['level2_status'] == 'Rejected' %}
+        <span style="color:red; font-weight:bold;">
+          Rejected by {{ data['level2_approved_by'] }}
+        </span>
+
+      {% else %}
+        <span style="color:gray;">Pending</span>
+      {% endif %}
+    </div>
+
+  </td>
+</tr>
+
+<tr>
+<th>Quotation Approval</th>
+<td>
+
+<!-- Level 1 -->
+<div style="margin-bottom:8px;">
+<strong>Level 1 :</strong>
+
+{% if data['quotation_level1_status'] == 'Approved' %}
+<span style="color:green;font-weight:bold;">
+Approved by {{ data['quotation_level1_approved_by'] }}
+</span>
+
+{% elif data['quotation_level1_status'] == 'Rejected' %}
+<span style="color:red;font-weight:bold;">
+Rejected by {{ data['quotation_level1_approved_by'] }}
+</span>
+
+{% else %}
+<span style="color:gray;">Pending</span>
+{% endif %}
+
+</div>
+
+<!-- Level 2 -->
+<div style="margin-bottom:8px;">
+<strong>Level 2 :</strong>
+
+{% if data['quotation_level2_status'] == 'Approved' %}
+<span style="color:green;font-weight:bold;">
+Approved by {{ data['quotation_level2_approved_by'] }}
+</span>
+
+{% elif data['quotation_level2_status'] == 'Rejected' %}
+<span style="color:red;font-weight:bold;">
+Rejected by {{ data['quotation_level2_approved_by'] }}
+</span>
+
+{% else %}
+<span style="color:gray;">Pending</span>
+{% endif %}
+
+</div>
+
+<!-- Level 3 -->
+<div style="margin-bottom:8px;">
+<strong>Level 3 :</strong>
+
+{% if data['quotation_level3_status'] == 'Approved' %}
+<span style="color:green;font-weight:bold;">
+Approved by {{ data['quotation_level3_approved_by'] }}
+</span>
+
+{% elif data['quotation_level3_status'] == 'Rejected' %}
+<span style="color:red;font-weight:bold;">
+Rejected by {{ data['quotation_level3_approved_by'] }}
+</span>
+
+{% else %}
+<span style="color:gray;">Pending</span>
+{% endif %}
+
+</div>
+
+<!-- Level 4 -->
+<div>
+<strong>Level 4 :</strong>
+
+{% if data['quotation_level4_status'] == 'Approved' %}
+<span style="color:green;font-weight:bold;">
+Approved by {{ data['quotation_level4_approved_by'] }}
+</span>
+
+{% elif data['quotation_level4_status'] == 'Rejected' %}
+<span style="color:red;font-weight:bold;">
+Rejected by {{ data['quotation_level4_approved_by'] }}
+</span>
+
+{% else %}
+<span style="color:gray;">Pending</span>
+{% endif %}
+
+</div>
+
+</td>
+</tr>
+
+
+      <tr><th>Created At</th><td>{{ data['created_at'] }}</td></tr>
+    </table>
+
+    <div class="back-link">
+      <a href="/pr/masterlist"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+    </div>
+  </div>
+</body>
+</html>

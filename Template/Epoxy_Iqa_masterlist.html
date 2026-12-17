@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Epoxy IQA COC Masterlist</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 82, 212, 0.2);
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    .back-button {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      width: 36px;
+      height: 36px;
+      background-color: white;
+      color: #0052D4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background 0.3s, transform 0.2s;
+      z-index: 999;
+    }
+
+    .back-button:hover {
+      background-color: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .back-button i {
+      font-size: 16px;
+    }
+
+    h2 {
+      background-color: #0052D4;
+      color: white;
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 18px;
+      font-size: 28px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 i {
+      margin-right: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #cbd2dc;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    a.view-btn {
+      color: #0052D4;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a.view-btn:hover {
+      text-decoration: underline;
+    }
+
+    .top-actions {
+  display: flex;
+  justify-content: space-between;  /* 🔥 left + right */
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+    .top-actions a {
+      text-decoration: none;
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .top-actions a:hover {
+      background-color: #003C8F;
+    }
+
+
+    /* Search box */
+.search-box {
+  position: relative;
+}
+
+.search-box i {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #0052D4;
+  font-size: 13px;
+}
+
+.search-box input {
+  width: 250px;
+  padding: 7px 10px 7px 30px;
+  border-radius: 6px;
+  border: 1.5px solid #0052D4;   /* 🔥 theme color */
+  font-size: 13px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.search-box input:focus {
+  border-color: #003C8F;
+  box-shadow: 0 0 8px rgba(0, 82, 212, 0.3);
+}
+
+/* UNIQUE highlight (blue theme instead of yellow) */
+.highlight {
+  background: linear-gradient(90deg, #fff3cd, #ffe69c); /* soft yellow */
+  color: #856404;
+  font-weight: bold;
+  border-radius: 4px;
+}
+  </style>
+</head>
+<body>
+  <!-- Fixed Circular Back Icon -->
+  <div class="back-button">
+    <a href="/incomingqualitydashboard"><i class="fas fa-arrow-left"></i></a>
+  </div>
+
+  <div class="container">
+    <h2><i class="fas fa-list-check"></i> Epoxy IQA COC Inspection Masterlist</h2>
+
+    <div class="top-actions">
+
+       <!-- LEFT SIDE SEARCH -->
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="Search..."
+      onkeyup="filterTable()"
+    >
+  </div>
+
+      <a href="/Epoxy_iqa_COC"><i class="fas fa-plus"></i> New Entry</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Lot Number</th>
+          <th>Qty</th>
+          <th>Part Number</th>
+          <th>Material Type</th>
+          <th>Supplier</th>
+          <th>Date Inspected</th>
+          <th>Inspector</th>
+          <th>Result</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+           <td>{{ row['id'] }}</td>
+          <td>{{ row.lot_number }}</td>
+          <td>{{ row.qty }}</td>
+          <td>{{ row.part_number }}</td>
+          <td>{{ row.material_type }}</td>
+          <td>{{ row.supplier }}</td>
+          <td>{{ row.date_inspected }}</td>
+          <td>{{ row.iqa_inspector }}</td>
+          <td>{{ row.coc_results }}</td>
+          <td>
+          <a href="/epoxy-iqa-coc-details/{{ row.id }}" class="view-btn"><i class="fas fa-eye"></i> View</a>
+
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+
+  <script>
+function filterTable() {
+  let input = document.getElementById("searchInput").value.toLowerCase();
+  let rows = document.querySelectorAll("tbody tr");
+
+  rows.forEach(row => {
+    let cells = row.querySelectorAll("td");
+    let found = false;
+
+    cells.forEach(cell => {
+      cell.classList.remove("highlight");
+
+      if (cell.innerText.toLowerCase().includes(input) && input !== "") {
+        found = true;
+        cell.classList.add("highlight");
+      }
+    });
+
+    row.style.display = (found || input === "") ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Supplier Scorecard Analytics</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .analytics-container {
+      background-color: white;
+      border-radius: 12px;
+      padding: 30px;
+      width: 95%;
+      max-width: 1200px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      border-radius: 6px;
+      margin-bottom: 25px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: block;
+      color: #0052D4;
+    }
+
+    input {
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 25px;
+    }
+
+    .actions button {
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .actions button:hover {
+      background-color: #003C8F;
+    }
+
+    .result {
+      grid-column: 1 / -1;
+      margin-top: 30px;
+    }
+
+    .result h3 {
+      margin-bottom: 10px;
+      color: #0052D4;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    .back-button {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      width: 36px;
+      height: 36px;
+      background-color: white;
+      color: #0052D4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background 0.3s, transform 0.2s;
+      z-index: 999;
+    }
+
+    .back-button:hover {
+      background-color: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .back-button i {
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Back Button -->
+  <div class="back-button" onclick="window.location.href='/scorecard_dashboard'">
+    <i class="fas fa-arrow-left"></i>
+  </div>
+
+  <div class="analytics-container">
+    <h2><i class="fas fa-chart-line"></i> Supplier Scorecard Analytics</h2>
+
+    <form id="analyticsForm">
+      <div>
+        <label for="supplier">Supplier Name</label>
+        <input type="text" id="supplier" name="supplier" placeholder="e.g., ABC Industries" />
+      </div>
+
+      <div>
+        <label for="fromDate">From Date</label>
+        <input type="date" id="fromDate" name="fromDate" />
+      </div>
+
+      <div>
+        <label for="toDate">To Date</label>
+        <input type="date" id="toDate" name="toDate" />
+      </div>
+
+      <div>
+        <label for="minScore">Min Score</label>
+        <input type="number" id="minScore" name="minScore" readonly />
+      </div>
+
+      <div>
+        <label for="maxScore">Max Score</label>
+        <input type="number" id="maxScore" name="maxScore" readonly />
+      </div>
+
+      <div class="actions">
+        <button type="submit"><i class="fas fa-search"></i> Analyze</button>
+        <button type="reset"><i class="fas fa-undo"></i> Reset</button>
+        <button type="button" id="downloadServerPdfBtn"><i class="fas fa-download"></i> Download PDF </button>
+      </div>
+    </form>
+
+    <div class="result" id="resultsBox">
+      <!-- Table will appear here -->
+    </div>
+  </div>
+
+  <script>
+    let globalData = [];
+
+    document.getElementById("analyticsForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const supplier = document.getElementById("supplier").value.trim();
+      const fromDate = document.getElementById("fromDate").value;
+      const toDate = document.getElementById("toDate").value;
+
+      const url = `/api/scorecard-analytics?supplier=${encodeURIComponent(supplier)}&fromDate=${fromDate}&toDate=${toDate}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Network error");
+        const data = await res.json();
+        globalData = data;
+
+        if (!data || data.length === 0) {
+          document.getElementById("resultsBox").innerHTML = "<h3>No matching records found.</h3>";
+          return;
+        }
+
+        let minScore = Number.POSITIVE_INFINITY;
+        let maxScore = Number.NEGATIVE_INFINITY;
+
+        let table = `<table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Material</th>
+              <th>Date</th>
+              <th>Quality</th>
+              <th>Delivery</th>
+              <th>Cost</th>
+              <th>Support</th>
+              <th>Certifications</th>
+              <th>Innovation</th>
+              <th>Avg Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        data.forEach(row => {
+          const scores = [
+            parseFloat(row.Quality || 0),
+            parseFloat(row.Delivery || 0),
+            parseFloat(row.CostCompetitiveness || 0),
+            parseFloat(row.TechnicalSupport || 0),
+            parseFloat(row.ComplianceCertifications || 0),
+            parseFloat(row.InnovationImprovement || 0)
+          ];
+
+          const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2);
+          minScore = Math.min(minScore, avg);
+          maxScore = Math.max(maxScore, avg);
+
+          let status = "<span style='color:green'>Excellent</span>";
+          if (avg < 6.0) status = "<span style='color:red'>Needs Improvement</span>";
+          else if (avg < 8.0) status = "<span style='color:orange'>Average</span>";
+
+          table += `
+            <tr>
+              <td>${row.SupplierName}</td>
+              <td>${row.MaterialCategory}</td>
+              <td>${row.SubmittedAt}</td>
+              <td>${row.Quality}</td>
+              <td>${row.Delivery}</td>
+              <td>${row.CostCompetitiveness}</td>
+              <td>${row.TechnicalSupport}</td>
+              <td>${row.ComplianceCertifications}</td>
+              <td>${row.InnovationImprovement}</td>
+              <td><b>${avg}</b></td>
+              <td>${status}</td>
+            </tr>`;
+        });
+
+        table += `</tbody></table>`;
+        document.getElementById("minScore").value = minScore;
+        document.getElementById("maxScore").value = maxScore;
+        document.getElementById("resultsBox").innerHTML = `<h3>Filtered Results</h3>${table}`;
+      } catch (error) {
+        console.error(error);
+        document.getElementById("resultsBox").innerHTML = "<h3 style='color:red;'>Error loading data</h3>";
+      }
+    });
+
+    document.getElementById("analyticsForm").addEventListener("reset", function () {
+      document.getElementById("resultsBox").innerHTML = "";
+      document.getElementById("minScore").value = "";
+      document.getElementById("maxScore").value = "";
+      globalData = [];
+    });
+
+    document.getElementById("downloadServerPdfBtn").addEventListener("click", async () => {
+      if (!globalData.length) return alert("No data available to export.");
+
+      const res = await fetch("/download-scorecard-pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(globalData),
+      });
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Supplier_Scorecard_Report.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  </script>
+</body>
+</html>

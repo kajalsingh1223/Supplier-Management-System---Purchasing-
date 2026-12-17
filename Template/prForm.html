@@ -1,0 +1,918 @@
+<!-- Save as purchase_requisition.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Purchase Requisition Slip</title>
+  <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      width: 85%;
+      max-width: 1100px;
+      height: 90vh;
+      overflow: auto;
+      border: 2px solid #0052D4;
+      padding: 25px;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1.5px solid #0052D4;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    textarea {
+      height: 60px;
+      resize: none;
+    }
+
+    .footer {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-weight: bold;
+    }
+
+    .footer span {
+      width: 40%;
+      text-align: center;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      width: 40%;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #003C8F;
+    }
+
+    #quotationOptionModal,
+    #quotationSection {
+      position: fixed;
+      top: 50%;
+      right: -400px;
+      transform: translateY(-50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px 0 0 10px;
+      border: 2px solid #0052D4;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      width: 280px;
+      transition: right 0.4s ease;
+    }
+
+    #quotationOptionModal.show,
+    #quotationSection.show {
+      right: 0;
+      display: block;
+    }
+
+    #quotationSection h3 {
+      text-align: center;
+      color: #0052D4;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+      /* Small professional delete popup */
+  .swal2-popup {
+    font-size: 14px !important;
+    border-radius: 10px !important;
+  }
+
+  .swal2-title {
+    font-size: 19px !important;
+  }
+
+  .swal2-html-container {
+    font-size: 14px !important;
+  }
+
+  .swal2-confirm,
+  .swal2-cancel {
+    font-size: 13px !important;
+    padding: 8px 15px !important;
+  }
+
+   .item-action-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.quotation-btn {
+  padding: 10px 12px;
+}
+ </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <p>SUCHI SEMICON PVT LTD</p>
+      <p>Purchase Requisition</p>
+    </div>
+
+    <form id="requisitionForm">
+          <input type="hidden" id="edit_mode" value="{{ 'true' if edit_mode else 'false' }}">
+          <input type="hidden" id="existing_document_no" value="{{ pr.document_no if edit_mode else '' }}">
+      <table>
+        <tr>
+            <td>PR ID: <input
+            type="text"
+            name="document_no"
+            id="pr_id"
+            value="{{ pr.document_no if edit_mode else '' }}"
+            readonly></td>
+            <td>Required Date: <input
+            type="date"
+            name="approval_date"
+            value="{{ pr.approval_date if edit_mode else '' }}"
+            required></td>
+        </tr>
+        <tr>
+          <td>Prepared Date: <input
+          type="date"
+          name="prepared_date"
+          value="{{ pr.prepared_date if edit_mode else '' }}"
+          required></td>
+          <td>PR Description: <input
+          type="text"
+          name="machine_details"
+          value="{{ pr.machine_details if edit_mode else '' }}"></td>
+        </tr>
+        <tr>
+         <td>Request By: <input type="text" name="request_by" value="{{ name }}" readonly></td>
+          <td>Request No.: <input
+          type="text"
+          id="request_no"
+          name="request_no"
+          value="{{ pr.request_no if edit_mode else '' }}"
+          readonly></td>
+        </tr>
+        <tr>
+<td>
+  Department:
+  <input type="text" name="department" value="{{ department }}" readonly>
+</td>
+        <td>Request Date: <input
+        type="date"
+        name="request_date"
+        value="{{ pr.request_date if edit_mode else '' }}"
+        readonly></td>
+        </tr>
+      </table>
+
+      <table id="itemsTable">
+        <tr>
+          <th>S.NO</th>
+          <th>Part.NO</th>
+          <th>ITEM NAME</th>
+          <th>DESCRIPTION</th>
+          <th>QTY REQUIRED</th>
+          <th>UNIT</th>
+          <th>PURPOSE OR USE</th>
+          <th>LEAD TIME</th>
+          <th>Quotation</th>
+        </tr>
+      {% if edit_mode and pr.get('items') %}
+
+    {% for item in pr.get('items', []) %}
+
+    <tr>
+        <td>{{ loop.index }}</td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][part_no]">{{ item.get('part_no', '') }}</textarea>
+        </td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][name]">{{ item.get('name', '') }}</textarea>
+        </td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][desc]">{{ item.get('desc', '') }}</textarea>
+        </td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][qty]">{{ item.get('qty', '') }}</textarea>
+        </td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][unit]">{{ item.get('unit', '') }}</textarea>
+        </td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][purpose]">{{ item.get('purpose', '') }}</textarea>
+        </td>
+
+        <td>
+            <textarea name="items[{{ loop.index }}][lead]">{{ item.get('lead', '') }}</textarea>
+        </td>
+
+       <td>
+  <div class="item-action-buttons">
+    <button type="button"
+            class="quotation-btn"
+            onclick="openQuotationModal('{{ loop.index }}')">
+      Add Quotation
+    </button>
+  </div>
+</td>
+
+    </tr>
+
+    {% endfor %}
+
+{% else %}
+
+<tr>
+    <td>1</td>
+    <td><textarea name="items[1][part_no]"></textarea></td>
+    <td><textarea name="items[1][name]"></textarea></td>
+    <td><textarea name="items[1][desc]"></textarea></td>
+    <td><textarea name="items[1][qty]"></textarea></td>
+    <td><textarea name="items[1][unit]"></textarea></td>
+    <td><textarea name="items[1][purpose]"></textarea></td>
+    <td><textarea name="items[1][lead]"></textarea></td>
+   <td>
+  <div class="item-action-buttons">
+
+    <button type="button"
+            class="quotation-btn"
+            onclick="openQuotationModal(1)"disabled>
+      Add Quotation
+    </button>
+
+  </div>
+</td>
+</tr>
+
+{% endif %}
+      </table>
+
+      <div class="buttons">
+        <button type="button" class="btn" onclick="addRow()">Add Item</button>
+        <button type="button" class="btn" onclick="deleteRow()">Delete Item</button>
+      </div>
+
+      <div class="footer">
+        
+<span>Request By Signature: <input type="text" name="request_signature" value="{{ name }}" style="width: 70%;" readonly></span>
+        <span>Department Manager: <input type="text" name="manager_signature" value="{{manager}}" style="width: 70%;" readonly></span>
+      </div>
+
+      <div class="buttons" style="margin-top: 20px;">
+  <button type="button" class="btn" onclick="window.location.href='/Dashboard'">Back</button>
+  <button type="submit" class="btn">Submit</button>
+</div>
+
+      <!-- <button type="submit" class="btn" style="width: 100%; margin-top: 15px;">Submit</button> -->
+    </form>
+  </div>
+
+  <!-- Quotation Modals -->
+  <div id="quotationOptionModal">
+    <h3>Select Quotation Type</h3>
+    <button class="btn" onclick="openQuotationPopup(true)">Upload With Form</button>
+    <button class="btn" onclick="openQuotationPopup(false)">Upload Without Form</button>
+  </div>
+
+  <div id="quotationSection">
+    <h3>Upload Quotations (Item <span id="quoteItemNumber">1</span>)</h3>
+    <form id="quotationFormInline">
+      <input type="file" name="quotation1"><br>
+      <input type="file" name="quotation2"><br>
+      <input type="file" name="quotation3"><br>
+      <input type="hidden" id="currentItemIndex" value="">
+
+      <div id="withoutFormInputs" class="hidden">
+        <input type="text" id="manual_pr_id" placeholder="Enter PR ID" style="margin-top: 10px;" /><br>
+        <select id="manual_department" style="margin-top: 8px;">
+          <option value="">Select Department</option>
+          <option value="IT">IT</option>
+          <option value="Quality">Quality</option>
+          <option value="EOL">EOL</option>
+          <option value="FOL">FOL</option>
+          <option value="Finance">Finance</option>
+          <option value="Plating">Plating</option>
+          <option value="HR/Admin">Humen Resource/Adminstration</option>
+          <option value="Logistics">Logistics/Maintenance</option>
+          <option value="Procurement">Procurement</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="closeQuotationSection()">Close</button>
+        <button type="button" class="btn" id="quotationSubmitBtn" style="display: none;">Submit</button>
+      </div>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  let quotationWithForm = true;
+  let quotationsData = {};
+
+  function generateRequestNo() {
+    let requestNo = localStorage.getItem("lastRequestNo") || 1001;
+    const requestNoField = document.getElementById("request_no");
+    if (requestNoField) {
+      requestNoField.value = requestNo;
+    }
+  }
+
+  function fetchNextPRID() {
+    fetch('/get-latest-pr-id')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("pr_id").value = data.next_id || "Error loading ID";
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById("pr_id").value = "Error";
+      });
+  }
+
+  function openQuotationModal(index) {
+    document.getElementById("currentItemIndex").value = index;
+    document.getElementById("quoteItemNumber").innerText = index;
+    document.getElementById("quotationFormInline").reset();
+    document.getElementById("quotationOptionModal").classList.add("show");
+  }
+
+  function openQuotationPopup(withForm) {
+    quotationWithForm = withForm;
+    document.getElementById("quotationOptionModal").classList.remove("show");
+    document.getElementById("quotationSection").classList.add("show");
+    document.getElementById("quotationSubmitBtn").style.display = withForm ? "none" : "inline-block";
+    document.getElementById("withoutFormInputs").classList.toggle("hidden", withForm);
+  }
+
+  function closeQuotationSection() {
+    const form = document.getElementById("quotationFormInline");
+    const index = parseInt(document.getElementById("currentItemIndex").value);
+
+    if (quotationWithForm) {
+      const files = Array.from(form.querySelectorAll('input[type="file"]'));
+      quotationsData[index] = [null, null, null];
+
+      files.forEach((input, i) => {
+        if (input.files[0]) {
+          quotationsData[index][i] = input.files[0];
+          console.log(`📌 File saved for index ${index}, slot ${i + 1}:`, input.files[0].name);
+        } else {
+          console.log(`❌ No file uploaded for index ${index}, slot ${i + 1}`);
+        }
+      });
+    }
+
+    form.reset();
+    document.getElementById("quotationSection").classList.remove("show");
+  }
+
+  document.getElementById("quotationSubmitBtn").addEventListener("click", function () {
+    const index = document.getElementById("currentItemIndex").value;
+    let documentNo = document.getElementById("manual_pr_id").value.trim();
+    if (!documentNo.startsWith("PR")) {
+      documentNo = `PR${documentNo}`;
+    }
+
+    const department = document.getElementById("manual_department").value;
+    if (!documentNo || !department) {
+      alert("Please enter Document No and Department.");
+      return;
+    }
+
+    const form = document.getElementById("quotationFormInline");
+    const formData = new FormData();
+
+    Array.from(form.querySelectorAll('input[type="file"]')).forEach((f, i) => {
+      if (f.files[0]) {
+        formData.append("quotation_files[]", f.files[0]);
+        console.log(`📌 Added file to FormData: ${f.files[0].name}`);
+      }
+    });
+
+    formData.append("document_no", documentNo);
+    formData.append("department", department);
+
+    fetch("/upload-quotation-only", {
+      method: "POST",
+      body: formData
+    })
+    .then(async res => {
+      const text = await res.text();
+      console.log("📌 Raw Server Response:", text);
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        console.error("❌ JSON Parsing Error:", error);
+        throw new Error("Server returned invalid JSON. Check Flask logs.");
+      }
+    })
+    .then(data => {
+      alert(data.message || "Uploaded successfully!");
+      form.reset();
+      document.getElementById("quotationSection").classList.remove("show");
+    })
+    .catch(err => {
+      console.error("❌ Upload failed:", err);
+      alert("Upload failed.");
+    });
+  });
+
+  function addRow() {
+    const table = document.getElementById("itemsTable");
+    const index = table.rows.length;
+
+    const row = table.insertRow();
+
+    row.innerHTML = `
+      <td>${index}</td>
+
+      <td>
+        <textarea name="items[${index}][part_no]"></textarea>
+      </td>
+
+      <td>
+        <textarea name="items[${index}][name]"></textarea>
+      </td>
+
+      <td>
+        <textarea name="items[${index}][desc]"></textarea>
+      </td>
+
+      <td>
+        <textarea name="items[${index}][qty]"></textarea>
+      </td>
+
+      <td>
+        <textarea name="items[${index}][unit]"></textarea>
+      </td>
+
+      <td>
+        <textarea name="items[${index}][purpose]"></textarea>
+      </td>
+
+      <td>
+        <textarea name="items[${index}][lead]"></textarea>
+      </td>
+      <td>
+      <div class="item-action-buttons">
+
+        <button type="button"
+                class="quotation-btn"
+                onclick="openQuotationModal(${index})"
+                disabled>
+          Add Quotation
+        </button>
+
+      </div>
+    </td>
+    `;
+  }
+
+ 
+
+  document.getElementById("requisitionForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+
+    if (quotationWithForm) {
+      Object.keys(quotationsData).forEach(index => {
+        quotationsData[index].forEach((file, i) => {
+          if (file) {
+            formData.append(`quotation_${index}_${i + 1}`, file);
+            console.log(`📌 Added file to FormData: quotation_${index}_${i + 1} → ${file.name}`);
+          }
+        });
+      });
+    }
+
+    console.log("📌 Final FormData Before Submission:");
+    for (let [key, value] of formData.entries()) {
+      console.log(key, value);
+    }
+
+        const editMode =
+          document.getElementById("edit_mode")?.value === "true";
+
+          const submitUrl = editMode
+          ? "/api/resubmit-pr"
+          : "/api/submit-purchase-requisition";
+
+      fetch(submitUrl, {
+          method: "POST",
+          body: formData
+      })
+      .then(async res => {
+
+          const data = await res.json();
+
+          if (!res.ok) {
+              alert(data.message || data.error || "Submission failed");
+              return;
+          }
+
+          alert(data.message || "Form submitted successfully!");
+
+          let lastRequestNo =
+              parseInt(localStorage.getItem("lastRequestNo") || "1001");
+
+          localStorage.setItem(
+              "lastRequestNo",
+              lastRequestNo + 1
+          );
+
+          window.location.reload();
+      })
+      .catch(err => {
+          console.error(err);
+          alert("Form submission failed.");
+      });
+  });
+
+  // ✅ Wait for full DOM before calling
+  window.addEventListener("DOMContentLoaded", () => {
+
+    const editMode =
+        document.getElementById("edit_mode")?.value === "true";
+
+    if (!editMode) {
+        generateRequestNo();
+        fetchNextPRID();
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!editMode) {
+        document.querySelector('input[name="request_date"]').value = today;
+    }
+});
+
+
+function renumberItems() {
+  const table = document.getElementById("itemsTable");
+
+  for (let i = 1; i < table.rows.length; i++) {
+
+    const row = table.rows[i];
+
+    // Update S.NO
+    row.cells[0].innerText = i;
+
+    // Update input/textarea names
+    const fields = row.querySelectorAll("textarea, input");
+
+    fields.forEach(field => {
+
+      if (field.name) {
+        field.name = field.name.replace(
+          /items\[\d+\]/,
+          `items[${i}]`
+        );
+      }
+
+    });
+
+    // Update quotation button index
+    const quotationButton =
+      row.querySelector("button[onclick*='openQuotationModal']");
+
+    if (quotationButton) {
+      quotationButton.setAttribute(
+        "onclick",
+        `openQuotationModal(${i})`
+      );
+    }
+  }
+}
+
+function deleteRow() {
+  const table = document.getElementById("itemsTable");
+  const rows = table.querySelectorAll("tr:not(:first-child)");
+
+  // At least one item must remain
+  if (rows.length <= 1) {
+    Swal.fire({
+      icon: "warning",
+      title: "Cannot Delete",
+      text: "At least one item must remain.",
+      width: "330px",
+      padding: "1rem",
+      confirmButtonColor: "#0052D4",
+      confirmButtonText: "OK"
+    });
+    return;
+  }
+
+  // Build item list
+  let optionsHtml = "";
+
+  rows.forEach((row, index) => {
+    const partNo =
+      row.cells[1].querySelector("textarea")?.value.trim() || "";
+
+    const itemName =
+      row.cells[2].querySelector("textarea")?.value.trim() || "";
+
+    let itemText = `Item ${index + 1}`;
+
+    if (partNo) {
+      itemText += ` - Part No: ${escapeHtml(partNo)}`;
+    }
+
+    if (itemName) {
+      itemText += ` - ${escapeHtml(itemName.substring(0, 30))}`;
+    }
+
+    optionsHtml += `
+      <option value="${index}">
+        ${itemText}
+      </option>
+    `;
+  });
+
+  // First popup: Select which row to delete
+  Swal.fire({
+    title: "Delete Item",
+    html: `
+      <div style="text-align:left; font-size:13px; margin-bottom:8px;">
+        Select the item row you want to delete:
+      </div>
+
+      <select id="swalDeleteItemSelect"
+              style="
+                width:100%;
+                padding:8px;
+                border:1px solid #ccc;
+                border-radius:6px;
+                font-size:13px;
+              ">
+        ${optionsHtml}
+      </select>
+    `,
+    width: "350px",
+    padding: "1rem",
+    showCancelButton: true,
+    confirmButtonColor: "#0052D4",
+    cancelButtonColor: "#6c757d",
+    confirmButtonText: "Continue",
+    cancelButtonText: "Cancel",
+    reverseButtons: true,
+
+    preConfirm: () => {
+      const select =
+        document.getElementById("swalDeleteItemSelect");
+
+      if (!select || select.value === "") {
+        Swal.showValidationMessage("Please select an item.");
+        return false;
+      }
+
+      return parseInt(select.value, 10);
+    }
+
+  }).then((result) => {
+
+    if (!result.isConfirmed) {
+      return;
+    }
+
+    const rowIndex = result.value;
+    const selectedRow = rows[rowIndex];
+
+    if (!selectedRow) {
+      return;
+    }
+
+    deleteItemRow(selectedRow);
+  });
+}
+
+
+function deleteItemRow(rowOrButton) {
+
+  const table = document.getElementById("itemsTable");
+
+  // Support both:
+  // deleteItemRow(this)
+  // deleteItemRow(row)
+  let row;
+
+  if (rowOrButton.tagName === "TR") {
+    row = rowOrButton;
+  } else {
+    row = rowOrButton.closest("tr");
+  }
+
+  if (!row) {
+    return;
+  }
+
+  // At least one item must remain
+  if (table.rows.length <= 2) {
+    Swal.fire({
+      icon: "warning",
+      title: "Cannot Delete",
+      text: "At least one item must remain.",
+      width: "330px",
+      padding: "1rem",
+      confirmButtonColor: "#0052D4",
+      confirmButtonText: "OK"
+    });
+
+    return;
+  }
+
+  const rowNumber = row.cells[0].innerText;
+
+  const partNo =
+    row.cells[1].querySelector("textarea")?.value.trim() || "";
+
+  const itemName =
+    row.cells[2].querySelector("textarea")?.value.trim() || "";
+
+  const description =
+    row.cells[3].querySelector("textarea")?.value.trim() || "";
+
+  const qty =
+    row.cells[4].querySelector("textarea")?.value.trim() || "";
+
+  // Confirmation popup
+  let details = "";
+
+  if (partNo) {
+    details += `<b>Part No:</b> ${escapeHtml(partNo)}<br>`;
+  }
+
+  if (itemName) {
+    details += `<b>Item:</b> ${escapeHtml(itemName)}<br>`;
+  }
+
+  if (description) {
+    details += `<b>Description:</b> ${escapeHtml(description)}<br>`;
+  }
+
+  if (qty) {
+    details += `<b>Qty:</b> ${escapeHtml(qty)}`;
+  }
+
+  Swal.fire({
+    title: `Delete Item #${rowNumber}?`,
+
+    html: `
+      <div style="
+        font-size:13px;
+        line-height:1.6;
+        text-align:left;
+      ">
+        Are you sure you want to delete this item?
+
+        ${
+          details
+            ? `
+              <div style="
+                margin-top:10px;
+                padding:8px;
+                background:#f5f5f5;
+                border:1px solid #ddd;
+                border-radius:6px;
+              ">
+                ${details}
+              </div>
+            `
+            : ""
+        }
+      </div>
+    `,
+
+    icon: "warning",
+    width: "350px",
+    padding: "1rem",
+
+    showCancelButton: true,
+
+    // Keep your existing popup colors
+    confirmButtonColor: "#d33",
+    cancelButtonColor: "#6c757d",
+
+    confirmButtonText: "Yes, Delete",
+    cancelButtonText: "Cancel",
+
+    reverseButtons: true
+
+  }).then((result) => {
+
+    if (result.isConfirmed) {
+
+      const deletedItemNumber = rowNumber;
+
+      row.remove();
+
+      // Renumber rows
+      renumberItems();
+
+      // Success popup
+      Swal.fire({
+        icon: "success",
+        title: "Deleted!",
+        text: `Item #${deletedItemNumber} has been removed.`,
+        width: "320px",
+        padding: "1rem",
+        timer: 1200,
+        showConfirmButton: false
+      });
+    }
+  });
+}
+
+
+/* Safe HTML */
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+</script>
+
+
+
+</body>
+</html>

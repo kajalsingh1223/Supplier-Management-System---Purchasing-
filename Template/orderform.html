@@ -1,0 +1,1275 @@
+<!-- Save as purchase_order.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Purchase Order</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 85%;
+      max-width: 1100px;
+      background-color: white;
+      padding: 25px;
+      border: 2px solid #0052D4;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.2);
+    }
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1.5px solid #0052D4;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    textarea { resize: vertical; }
+    .button-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .btn {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-weight: 600;
+      width: 45%;
+      transition: background 0.3s ease;
+    }
+    .btn:hover { background-color: #003C8F; }
+    .stamp-box {
+      border: 2px solid #0052D4;
+      width: 200px;
+      height: 100px;
+      margin: 30px auto;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px;
+      box-sizing: border-box;
+    }
+    .stamp-logo { width: 100%; height: 100%; object-fit: contain; }
+    .company-footer {
+      text-align: center;
+      font-weight: bold;
+      font-size: 18px;
+      color: #0052D4;
+      margin-top: 10px;
+    }
+
+     #itemsTable input[type="number"],
+  #itemsTable textarea,
+  #itemsTable select {
+    text-align: center;
+  }
+
+  /* ================================
+DELETE ITEM CUSTOM MODAL
+================================ */
+.delete-modal-overlay {
+display: none;
+position: fixed;
+z-index: 10000;
+inset: 0;
+background: rgba(0, 0, 0, 0.45);
+align-items: center;
+justify-content: center;
+}
+
+.delete-modal {
+width: 420px;
+max-width: 90%;
+background: #ffffff;
+border-radius: 12px;
+box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+overflow: hidden;
+animation: deleteModalShow 0.2s ease-out;
+}
+
+@keyframes deleteModalShow {
+from {
+opacity: 0;
+transform: scale(0.92);
+}
+to {
+opacity: 1;
+transform: scale(1);
+}
+}
+
+.delete-modal-header {
+background: linear-gradient(to right, #0083d4, #43aff7);
+color: white;
+padding: 13px 18px;
+font-size: 17px;
+font-weight: 600;
+}
+
+.delete-modal-body {
+padding: 18px;
+color: #333;
+font-size: 14px;
+}
+
+.delete-modal-body select {
+width: 100%;
+margin-top: 8px;
+padding: 9px;
+border: 1px solid #ccc;
+border-radius: 6px;
+font-size: 14px;
+}
+
+.delete-modal-buttons {
+display: flex;
+justify-content: flex-end;
+gap: 10px;
+padding: 12px 18px 16px;
+}
+
+.delete-modal-btn {
+border: none;
+border-radius: 6px;
+padding: 9px 18px;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+}
+
+.delete-cancel-btn {
+background: #e9ecef;
+color: #333;
+}
+
+.delete-cancel-btn:hover {
+background: #d6d9dc;
+}
+
+.delete-confirm-btn {
+background: #0075d4;
+color: white;
+}
+
+.delete-confirm-btn:hover {
+background: #00438f;
+}
+
+/* Confirmation popup */
+.confirm-delete-modal {
+width: 400px;
+}
+
+.delete-warning-icon {
+font-size: 32px;
+text-align: center;
+margin-bottom: 8px;
+}
+
+.delete-confirm-text {
+text-align: center;
+line-height: 1.6;
+}
+
+.delete-item-details {
+background: #f5f7fb;
+border: 1px solid #dfe5ef;
+border-radius: 6px;
+padding: 10px;
+margin-top: 12px;
+font-size: 13px;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">PURCHASE ORDER</div>
+
+    <!-- Company + Vendor info -->
+    <table>
+      <tr>
+        <td colspan="2">
+          <strong>SUCHI SEMICON PVT LTD</strong><br>
+          Plot No-28/A-B/32885/C, Suchi House, Nr. Kinnary Cinema,<br>
+          Salabatpura, Surat, Gujarat - 395002, INDIA<br>
+          Phone: 0261-2336968 | Email: info@suchisemicon.com<br>
+          GSTIN: 24ABLCS1800M1ZA
+        </td>
+        <td>
+         <strong>Date:</strong> <input type="date" value="{{ today_date }}"><br>
+
+         <strong>PO #:</strong> <input type="text" placeholder="PO Number" value="{{ po_number }}"><br>
+
+          <strong>Quotation No.:</strong> <input type="text" placeholder="Quotation No."><br>
+        </td>
+      </tr>
+      <tr>
+        <th>VENDOR</th>
+        <th>SHIP TO</th>
+      </tr>
+      <tr>
+      <td>
+  <input id="vendorInput" list="vendorList" placeholder="Select or type Vendor">
+  <datalist id="vendorList">
+    {% for v in vendors %}
+      <option value="{{ v.Vendor }} | {{ v.VendorAddress }} | GST: {{ v.GSTDetails }} | Contact: {{ v.ContactNumber }} | Email: {{ v.ContactEmail }}"></option>
+    {% endfor %}
+  </datalist>
+  <textarea id="vendorTextarea" placeholder="Vendor" style="display:none;"></textarea>
+</td>
+
+
+        <td>
+          SUCHI SEMICON PVT LTD<br>
+          Block no. 131, paikee 3, Village Bagumara,<br>
+          Next to Hotel Dharti, Kadodara Bardoli Road, Palsana,<br>
+          SURAT GUJARAT, INDIA 394305
+        </td>
+      </tr>
+    </table>
+
+    <!-- Requestor info -->
+    <table>
+      <tr>
+        <th>REQUESTOR</th>
+        <th>SHIP VIA</th>
+        <th>FREIGHT TERM</th>
+        <th>SHIPPING TERMS</th>
+      </tr>
+      <tr>
+        <td><input type="text" placeholder="Requisitioner" value="{{ name }}" readonly></td>
+      
+        <!-- Ship Via input + dropdown -->
+        <td>
+          <input list="shipViaOptions" placeholder="Ship Via" value="By Road">
+          <datalist id="shipViaOptions">
+            <option value="By Road">
+            <option value="By Air">
+            <option value="By Courier">
+            <option value="By Person">
+            <option value="By Post">
+            <option value="By Ship">
+          </datalist>
+        </td>
+      
+        <!-- Freight Term input + dropdown -->
+        <td>
+          <input list="freightOptions" placeholder="Freight Term" value="At Site">
+          <datalist id="freightOptions">
+            <option value="At Site">
+            <option value="Ex. Factory">
+            <option value="F.O.B">
+            <option value="C.N.F">
+            <option value="C.I.F">
+          </datalist>
+        </td>
+      
+        <!-- Shipping Terms input + dropdown -->
+        <td>
+          <input list="shippingOptions" placeholder="Shipping Terms" value="Within 3 days">
+          <datalist id="shippingOptions">
+            <option value="Within 3 days">
+            <option value="Within 1 Week">
+            <option value="Within 2 Week">
+            <option value="Within 3-4 Week">
+            <option value="Within 4-6 Week">
+            <option value="Within 6-8 Week">
+            <option value="Within 8-10 Week">
+          </datalist>
+        </td>
+      </tr>
+      
+    </table>
+
+    <!-- Items table -->
+    <table id="itemsTable">
+      <tr>
+        <th>ITEM #</th>
+        <th>PART NO.</th>
+        <th>DESCRIPTION</th>
+        <th>QTY</th>
+        <th>UNIT PRICE</th>
+        <th>GST %</th>
+        <th>GST AMOUNT</th>
+        <th>TOTAL</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><input type="text" placeholder="Part No."></td>
+        <td><textarea></textarea></td>
+        <td><input type="number" oninput="calculateTotals()"></td>
+        <td><input type="number" oninput="calculateTotals()"></td>
+        <td>
+          <select onchange="calculateTotals()">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="12">12%</option>
+            <option value="18">18%</option>
+            <option value="28">28%</option>
+          </select>
+        </td>
+        <td><input type="number" readonly></td>
+        <td><input type="number" readonly></td>
+      </tr>
+    </table>
+
+    <div class="button-container">
+      <button class="btn" type="button" onclick="addRow()">Add Row</button>
+      <button class="btn" type="button" onclick="deleteRow()">Delete Row</button>
+    </div>
+
+    <!-- Totals -->
+   <table id="totalsTable">
+  <tr><td><strong>Subtotal:</strong></td><td><input type="number" placeholder="Subtotal" readonly></td></tr>
+  <tbody id="gstSummary"></tbody>
+  <tr><td><strong>Other Charges:</strong></td><td><input type="number" placeholder="Other Charges" oninput="calculateTotals()"></td></tr>
+
+  <!-- 💰 Add Currency Dropdown here -->
+  <tr>
+    <td><strong>Currency:</strong></td>
+   <td>
+  <select id="currencySelect" required>
+    <option value="" selected disabled>Select Currency</option>
+    <option value="INR">INR (₹)</option>
+    <option value="USD">USD ($)</option>
+    <option value="EUR">EUR (€)</option>
+    <option value="GBP">GBP (£)</option>
+    <option value="JPY">JPY (¥)</option>
+  </select>
+</td>
+  </tr>
+
+  <!-- Total Row -->
+  <tr><td><strong>Total:</strong></td><td><input type="number" placeholder="Total" readonly></td></tr>
+</table>
+
+
+    <!-- Comments -->
+    <table style="margin-top: 20px;">
+      <tr>
+        <th colspan="1" style="background-color: #0052D4; color: white;">Comments or Special Instructions</th>
+      </tr>
+      <tr><td id="instruction1" contenteditable="true">1. Delivery Terms: F.O.R Surat Factory.</td></tr>
+      <tr><td id="instruction2" contenteditable="true">2. Payment:</td></tr>
+      <tr><td id="instruction3" contenteditable="true">3. Packing / Transportation:</td></tr>
+      <tr><td id="instruction4" contenteditable="true">4. All Necessary Documents ...</td></tr>
+       <tr><td id="instruction5" contenteditable="true">5.  ...</td></tr>
+    </table>
+
+    <p><strong>Additional Comments:</strong></p>
+    <textarea rows="4" placeholder="Additional Comments"></textarea>
+    <!-- Fixed note always visible -->
+<p style="margin-top:8px; font-size:14px;">
+  If you have any questions about this purchase order,<br>
+  please contact:+91 9727827826, Procurement@suchisemicon.com
+</p>
+
+    <div class="button-container">
+     <button id="backBtn" class="btn" type="button" onclick="window.location.href='/Dashboard'">Back</button>
+
+      <button class="btn" type="button" onclick="downloadPDF()">Download PDF</button>
+      <button class="btn" type="button" onclick="submitPurchaseOrder()">Submit Purchase Order</button>
+    </div>
+
+    <div class="stamp-box">
+      <img src="/static/newlogo1.png" alt="Company Logo" class="stamp-logo">
+    </div>
+
+    <div class="company-footer">SUCHI SEMICON PVT LTD</div>
+  </div>
+
+
+      <!-- ================================
+        DELETE ITEM SELECT MODAL
+    ================================ -->
+
+    <div id="deleteSelectModal" class="delete-modal-overlay">
+      <div class="delete-modal">
+
+    
+    <div class="delete-modal-header">
+      Delete Item Row
+    </div>
+
+    <div class="delete-modal-body">
+      <div>Please select the item row you want to delete:</div>
+
+      <select id="deleteItemSelect">
+      </select>
+    </div>
+
+    <div class="delete-modal-buttons">
+      <button
+        type="button"
+        class="delete-modal-btn delete-cancel-btn"
+        onclick="closeDeleteSelectModal()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="delete-modal-btn delete-confirm-btn"
+        onclick="openDeleteConfirmation()">
+        Continue
+      </button>
+    </div>
+    
+
+      </div>
+    </div>
+
+    <!-- ================================
+        DELETE CONFIRMATION MODAL
+    ================================ -->
+
+    <div id="deleteConfirmModal" class="delete-modal-overlay">
+      <div class="delete-modal confirm-delete-modal">
+
+    
+    <div class="delete-modal-header">
+      Confirm Delete
+    </div>
+
+    <div class="delete-modal-body">
+
+      <div class="delete-warning-icon">⚠️</div>
+
+      <div id="deleteConfirmText" class="delete-confirm-text">
+        Are you sure you want to delete this item?
+      </div>
+
+      <div id="deleteItemDetails" class="delete-item-details">
+      </div>
+
+    </div>
+
+    <div class="delete-modal-buttons">
+
+      <button
+        type="button"
+        class="delete-modal-btn delete-cancel-btn"
+        onclick="closeDeleteConfirmation()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="delete-modal-btn delete-confirm-btn"
+        onclick="confirmDeleteRow()">
+        Yes, Delete
+      </button>
+
+    </div>
+    
+
+      </div>
+    </div>
+
+  
+<script>
+let poSubmitted = false;
+function addRow() {
+  const table = document.getElementById("itemsTable");
+  const rowCount = table.rows.length;
+  const row = table.insertRow(-1);
+  row.innerHTML = `
+    <td>${rowCount}</td>
+    <td><input type="text" placeholder="Part No."></td>
+    <td><textarea></textarea></td>
+    <td><input type="number" oninput="calculateTotals()"></td>
+    <td><input type="number" oninput="calculateTotals()"></td>
+    <td>
+      <select onchange="calculateTotals()">
+        <option value="0">0%</option>
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+        <option value="18">18%</option>
+        <option value="28">28%</option>
+      </select>
+    </td>
+    <td><input type="number" readonly></td>
+    <td><input type="number" readonly></td>
+  `;
+  calculateTotals();
+}
+
+  /* =========================================
+    DELETE ROW - CUSTOM POPUP VERSION
+  ========================================= */
+
+  let selectedDeleteRow = null;
+  let selectedDeleteItemNumber = null;
+
+
+  /* =========================================
+    OPEN DELETE ITEM POPUP
+  ========================================= */
+
+  function deleteRow() {
+
+      const table = document.getElementById("itemsTable");
+
+      const rows = table.querySelectorAll(
+          "tr:not(:first-child)"
+      );
+
+      // At least one row must remain
+      if (rows.length <= 1) {
+
+          showDeleteMessage(
+              "At least one item row must remain.",
+              "warning"
+          );
+
+          return;
+      }
+
+      const select =
+          document.getElementById("deleteItemSelect");
+
+      // Clear old options
+      select.innerHTML = "";
+
+      // Add available item rows
+      rows.forEach(function(row, index) {
+
+          const partInput =
+              row.cells[1].querySelector("input");
+
+          const descInput =
+              row.cells[2].querySelector("textarea");
+
+          const partNo =
+              partInput
+                  ? partInput.value.trim()
+                  : "";
+
+          const description =
+              descInput
+                  ? descInput.value.trim()
+                  : "";
+
+          const option =
+              document.createElement("option");
+
+          option.value = index;
+
+          let text =
+              "Item " + (index + 1);
+
+          if (partNo) {
+              text +=
+                  " - Part No: " + partNo;
+          }
+
+          if (description) {
+              text +=
+                  " - " +
+                  description.substring(0, 30);
+          }
+
+          option.textContent = text;
+
+          select.appendChild(option);
+      });
+
+      // Open popup
+      document.getElementById(
+          "deleteSelectModal"
+      ).style.display = "flex";
+  }
+
+
+  /* =========================================
+    CLOSE SELECT POPUP
+  ========================================= */
+
+  function closeDeleteSelectModal() {
+
+      document.getElementById(
+          "deleteSelectModal"
+      ).style.display = "none";
+  }
+
+
+  /* =========================================
+    OPEN CONFIRMATION POPUP
+  ========================================= */
+
+  function openDeleteConfirmation() {
+
+      const table =
+          document.getElementById("itemsTable");
+
+      const rows =
+          table.querySelectorAll(
+              "tr:not(:first-child)"
+          );
+
+      const select =
+          document.getElementById("deleteItemSelect");
+
+      const rowIndex =
+          parseInt(select.value, 10);
+
+      // Validate
+      if (
+          isNaN(rowIndex) ||
+          !rows[rowIndex]
+      ) {
+
+          showDeleteMessage(
+              "Please select a valid item.",
+              "warning"
+          );
+
+          return;
+      }
+
+      // Store selected row
+      selectedDeleteRow =
+          rows[rowIndex];
+
+      selectedDeleteItemNumber =
+          rowIndex + 1;
+
+
+      // Read row data
+
+      const partInput =
+          selectedDeleteRow.cells[1]
+              .querySelector("input");
+
+      const descInput =
+          selectedDeleteRow.cells[2]
+              .querySelector("textarea");
+
+      const qtyInput =
+          selectedDeleteRow.cells[3]
+              .querySelector("input");
+
+      const priceInput =
+          selectedDeleteRow.cells[4]
+              .querySelector("input");
+
+
+      const partNo =
+          partInput
+              ? partInput.value.trim()
+              : "";
+
+      const description =
+          descInput
+              ? descInput.value.trim()
+              : "";
+
+      const qty =
+          qtyInput
+              ? qtyInput.value
+              : "0";
+
+      const unitPrice =
+          priceInput
+              ? priceInput.value
+              : "0";
+
+
+      // Confirmation heading
+
+      document.getElementById(
+          "deleteConfirmText"
+      ).innerHTML =
+          "Are you sure you want to delete " +
+          "<strong>Item " +
+          selectedDeleteItemNumber +
+          "</strong>?";
+
+
+      // Details
+
+      let details = "";
+
+      if (partNo) {
+
+          details +=
+              "<strong>Part No:</strong> " +
+              escapeHtml(partNo) +
+              "<br>";
+      }
+
+      if (description) {
+
+          details +=
+              "<strong>Description:</strong> " +
+              escapeHtml(description) +
+              "<br>";
+      }
+
+      details +=
+          "<strong>Qty:</strong> " +
+          escapeHtml(qty) +
+          "<br>";
+
+      details +=
+          "<strong>Unit Price:</strong> " +
+          escapeHtml(unitPrice);
+
+
+      document.getElementById(
+          "deleteItemDetails"
+      ).innerHTML = details;
+
+
+      // Close selection popup
+      closeDeleteSelectModal();
+
+
+      // Open confirmation popup
+      document.getElementById(
+          "deleteConfirmModal"
+      ).style.display = "flex";
+  }
+
+
+  /* =========================================
+    CLOSE CONFIRMATION POPUP
+  ========================================= */
+
+  function closeDeleteConfirmation() {
+
+      document.getElementById(
+          "deleteConfirmModal"
+      ).style.display = "none";
+
+      selectedDeleteRow = null;
+      selectedDeleteItemNumber = null;
+  }
+
+
+  /* =========================================
+    CONFIRM DELETE
+  ========================================= */
+
+  function confirmDeleteRow() {
+
+      if (!selectedDeleteRow) {
+
+          closeDeleteConfirmation();
+
+          return;
+      }
+
+      const table =
+          document.getElementById("itemsTable");
+
+      const deletedItemNumber =
+          selectedDeleteItemNumber;
+
+
+      // Delete row
+      selectedDeleteRow.remove();
+
+
+      // Renumber rows
+
+      const remainingRows =
+          table.querySelectorAll(
+              "tr:not(:first-child)"
+          );
+
+      remainingRows.forEach(
+          function(row, index) {
+
+              row.cells[0].innerText =
+                  index + 1;
+          }
+      );
+
+
+      // Recalculate totals
+      calculateTotals();
+
+
+      // Close confirmation popup
+      closeDeleteConfirmation();
+
+
+      // Show success message
+      showDeleteMessage(
+          "Item " +
+          deletedItemNumber +
+          " deleted successfully.",
+          "success"
+      );
+  }
+
+
+  /* =========================================
+    ESCAPE HTML
+  ========================================= */
+
+  function escapeHtml(value) {
+
+      return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+  }
+
+
+  /* =========================================
+    SMALL SUCCESS / WARNING POPUP
+  ========================================= */
+
+  function showDeleteMessage(message, type) {
+
+      const oldMessage =
+          document.getElementById(
+              "deleteSmallMessage"
+          );
+
+      if (oldMessage) {
+          oldMessage.remove();
+      }
+
+
+      const msg =
+          document.createElement("div");
+
+      msg.id = "deleteSmallMessage";
+
+      msg.textContent =
+          (type === "success" ? "✓ " : "⚠ ") +
+          message;
+
+
+      msg.style.position = "fixed";
+      msg.style.bottom = "25px";
+      msg.style.right = "25px";
+      msg.style.padding = "11px 18px";
+      msg.style.borderRadius = "7px";
+      msg.style.fontSize = "14px";
+      msg.style.fontWeight = "600";
+      msg.style.zIndex = "11000";
+      msg.style.boxShadow =
+          "0 5px 15px rgba(0,0,0,0.25)";
+
+
+      if (type === "success") {
+
+          msg.style.background =
+              "#0052D4";
+
+          msg.style.color =
+              "#ffffff";
+
+      } else {
+
+          msg.style.background =
+              "#fff3cd";
+
+          msg.style.color =
+              "#856404";
+
+          msg.style.border =
+              "1px solid #ffe69c";
+      }
+
+
+      document.body.appendChild(msg);
+
+
+      setTimeout(function() {
+
+          if (msg) {
+              msg.remove();
+          }
+
+      }, 2200);
+  }
+
+function calculateTotals() {
+  let subtotal = 0;
+  let gstGroups = {};
+
+  document.querySelectorAll("#itemsTable tr:not(:first-child)").forEach((row, index) => {
+    const qty = parseFloat(row.cells[3].querySelector("input")?.value) || 0;
+    const price = parseFloat(row.cells[4].querySelector("input")?.value) || 0;
+    const gstRate = parseFloat(row.cells[5].querySelector("select")?.value) || 0;
+
+    const rowSubtotal = qty * price;
+    const gstAmount = (rowSubtotal * gstRate) / 100;
+
+    row.cells[6].querySelector("input").value = gstAmount.toFixed(2);
+    row.cells[7].querySelector("input").value = rowSubtotal.toFixed(2);
+    row.cells[0].innerText = index + 1;
+
+    subtotal += rowSubtotal;
+    if (!gstGroups[gstRate]) gstGroups[gstRate] = 0;
+    gstGroups[gstRate] += gstAmount;
+  });
+
+  document.querySelector('input[placeholder="Subtotal"]').value = subtotal.toFixed(2);
+
+  const gstSummary = document.getElementById("gstSummary");
+  gstSummary.innerHTML = "";
+  Object.keys(gstGroups).forEach(rate => {
+    if (gstGroups[rate] > 0) {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td><strong>GST ${rate}%:</strong></td><td>${gstGroups[rate].toFixed(2)}</td>`;
+      gstSummary.appendChild(row);
+    }
+  });
+
+  const otherCharges = parseFloat(document.querySelector('input[placeholder="Other Charges"]').value) || 0;
+  let gstTotal = Object.values(gstGroups).reduce((a, b) => a + b, 0);
+  const total = subtotal + gstTotal + otherCharges;
+  document.querySelector('input[placeholder="Total"]').value = total.toFixed(2);
+
+  return { subtotal, gstGroups, gstTotal, otherCharges, total };
+}
+
+function validateForm() {
+  const poNumber = document.querySelector('input[placeholder="PO Number"]').value.trim();
+  const dateCreated = document.querySelector('input[type="date"]').value.trim();
+  const vendor = document.querySelector('textarea[placeholder="Vendor"]').value.trim();
+
+  if (!poNumber || !dateCreated || !vendor) {
+    alert("⚠️ Please fill the form before proceed.");
+    return false;
+  }
+  return true;
+}
+
+
+function validateForm() {
+  const vendorInput = document.getElementById("vendorInput");
+  const vendorTextarea = document.getElementById("vendorTextarea");
+  vendorTextarea.value = vendorInput.value;
+
+  const poNumber = document.querySelector('input[placeholder="PO Number"]').value.trim();
+  const dateCreated = document.querySelector('input[type="date"]').value.trim();
+  const vendor = vendorTextarea.value.trim();
+
+  if (!poNumber || !dateCreated || !vendor) {
+    alert("⚠️ Please fill the form before proceed.");
+    return false;
+  }
+  const currency = document.getElementById("currencySelect").value;
+
+  if (!currency) {
+      alert("⚠️ Please select Currency.");
+      return false;
+  }
+  return true;
+}
+
+function submitPurchaseOrder() {
+  if (!validateForm()) return; 
+  const { subtotal, gstGroups, gstTotal, otherCharges, total } = calculateTotals();
+
+  // ✅ Copy vendor input to hidden textarea
+  const vendorInput = document.getElementById("vendorInput");      // your input list
+  const vendorTextarea = document.getElementById("vendorTextarea"); // hidden textarea
+  vendorTextarea.value = vendorInput.value;
+
+  // Header fields
+  const poNumber = document.querySelector('input[placeholder="PO Number"]').value || "";
+  const quotationNo = document.querySelector('input[placeholder="Quotation No."]').value || "";
+  const dateCreated = document.querySelector('input[type="date"]').value || "";
+ const currency = document.getElementById("currencySelect").value;
+
+  const vendor = vendorTextarea.value.trim();  // ✅ use textarea value here
+  const shipTo = `SUCHI SEMICON PVT LTD\nBlock no. 131, paikee 3, Village Bagumara,\nNext to Hotel Dharit, Kadodara Bardoli Road, Palsana,\nSURAT GUJARAT, INDIA 394305`;
+  const requisitioner = document.querySelector('input[placeholder="Requisitioner"]').value || "";
+  const shipVia = document.querySelector('input[placeholder="Ship Via"]').value || "";
+  const freightTerm = document.querySelector('input[placeholder="Freight Term"]').value || "";
+  const shippingTerms = document.querySelector('input[placeholder="Shipping Terms"]').value || "";
+  const additionalComments = document.querySelector('textarea[placeholder="Additional Comments"]').value || "";
+
+  const commentsInstructions = {
+    instruction1: document.getElementById("instruction1").innerText || "",
+    instruction2: document.getElementById("instruction2").innerText || "",
+    instruction3: document.getElementById("instruction3").innerText || "",
+    instruction4: document.getElementById("instruction4").innerText || "",
+    instruction5: document.getElementById("instruction5").innerText || ""
+  };
+
+  const items = [];
+  document.querySelectorAll("#itemsTable tr:not(:first-child)").forEach(row => {
+    const partNo = row.cells[1].querySelector("input")?.value || "";
+    const description = row.cells[2].querySelector("textarea")?.value || "";
+    const qty = parseFloat(row.cells[3].querySelector("input")?.value) || 0;
+    const unitPrice = parseFloat(row.cells[4].querySelector("input")?.value) || 0;
+    const gst = parseFloat(row.cells[5].querySelector("select")?.value) || 0;
+    const gstAmount = parseFloat(row.cells[6].querySelector("input")?.value) || 0;
+    const rowTotal = parseFloat(row.cells[7].querySelector("input")?.value) || 0;
+    items.push({ partNo, description, qty, unitPrice, gst, gstAmount, total: rowTotal });
+  });
+
+  const mainPartNo = items.length > 0 ? items[0].partNo : "";
+
+  const payload = {
+    PoNumber: poNumber,
+    QuotationNo: quotationNo,
+    DateCreated: dateCreated,
+    Currency: currency, // ✅ added to payload
+    Vendor: vendor,
+    ShipTo: shipTo,
+    Requisitioner: requisitioner,
+    ShipVia: shipVia,
+    FreightTerm: freightTerm,
+    ShippingTerms: shippingTerms,
+    Subtotal: subtotal,
+    OtherCharges: otherCharges,
+    Total: total,
+    GstSummary: gstGroups,
+    CommentsInstructions: commentsInstructions,
+    AdditionalComments: additionalComments,
+    Items: items,
+    PartNo: mainPartNo
+  };
+
+  console.log("Submitting PO:", payload);
+
+  fetch("/submit_purchase_order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(res => res.json())
+  .then(data => {
+  console.log("Server response:", data);
+
+  if (data.message) {
+
+    // ✅ Mark PO as successfully submitted
+    poSubmitted = true;
+
+    alert(data.message);
+
+    // ✅ Now PDF download is allowed
+    lockForm();
+
+  } else if (data.error) {
+
+    poSubmitted = false;
+
+    alert("❌ " + data.error);
+  }
+})
+  .catch(err => {
+    console.error("Error:", err);
+    alert("Error submitting purchase order.");
+  });
+}
+
+
+function validateDownload() {
+
+  // First check: PO must be submitted
+  if (!poSubmitted) {
+    alert("⚠️ Please submit the Purchase Order first before downloading the PDF.");
+    return false;
+  }
+
+  const poNumber = document.querySelector(
+    'input[placeholder="PO Number"]'
+  ).value.trim();
+
+  const dateCreated = document.querySelector(
+    'input[type="date"]'
+  ).value.trim();
+
+  const vendorInput = document.getElementById("vendorInput");
+  const vendor = vendorInput.value.trim();
+
+  if (!poNumber || !dateCreated || !vendor) {
+    alert("⚠️ Please complete the Purchase Order form first.");
+    return false;
+  }
+
+  return true;
+}
+function downloadPDF() {
+  if (!validateDownload()) return;   // stop if required fields are empty
+
+  // Read all values
+  const poNumber = document.querySelector('input[placeholder="PO Number"]').value || "";
+  const quotationNo = document.querySelector('input[placeholder="Quotation No."]').value || "";
+  const dateCreated = document.querySelector('input[type="date"]').value || "";
+  const currency = document.getElementById("currencySelect").value;
+  const vendorInput = document.getElementById("vendorInput");
+  const vendorTextarea = document.getElementById("vendorTextarea");
+
+  vendorTextarea.value = vendorInput.value; // copy input to textarea
+  const vendor = vendorTextarea.value.trim();  // use textarea for backend
+
+  const shipTo = `SUCHI SEMICON PVT LTD\nBlock no. 131, paikee 3, Village Bagumara,\nNext to Hotel Dharti, Kadodara Bardoli Road, Palsana,\nSURAT GUJARAT, INDIA 394305`;
+  const requisitioner = document.querySelector('input[placeholder="Requisitioner"]').value || "";
+  const shipVia = document.querySelector('input[placeholder="Ship Via"]').value || "";
+  const freightTerm = document.querySelector('input[placeholder="Freight Term"]').value || "";
+  const shippingTerms = document.querySelector('input[placeholder="Shipping Terms"]').value || "";
+  const additionalComments = document.querySelector('textarea[placeholder="Additional Comments"]').value || "";
+
+  const { subtotal, gstGroups, gstTotal, otherCharges, total } = calculateTotals();
+
+  const commentsInstructions = {
+    Instruction1: document.getElementById("instruction1").innerText || "",
+    Instruction2: document.getElementById("instruction2").innerText || "",
+    Instruction3: document.getElementById("instruction3").innerText || "",
+    Instruction4: document.getElementById("instruction4").innerText || "",
+    Instruction5: document.getElementById("instruction5").innerText || ""
+  };
+
+  const items = [];
+  document.querySelectorAll("#itemsTable tr:not(:first-child)").forEach(row => {
+    const partNo = row.cells[1].querySelector("input")?.value || "";
+    const description = row.cells[2].querySelector("textarea")?.value || "";
+    const qty = parseFloat(row.cells[3].querySelector("input")?.value) || 0;
+    const unitPrice = parseFloat(row.cells[4].querySelector("input")?.value) || 0;
+    const gst = parseFloat(row.cells[5].querySelector("select")?.value) || 0;
+    const gstAmount = parseFloat(row.cells[6].querySelector("input")?.value) || 0;
+    const rowTotal = parseFloat(row.cells[7].querySelector("input")?.value) || 0;
+    items.push({ partNo, description, qty, unitPrice, gst, gstAmount, total: rowTotal });
+  });
+
+  const payload = {
+    PoNumber: poNumber,
+    QuotationNo: quotationNo,
+    DateCreated: dateCreated,
+    Currency: currency, // ✅ added to payload
+    Vendor: vendor,
+    ShipTo: shipTo,
+    Requisitioner: requisitioner,
+    ShipVia: shipVia,
+    FreightTerm: freightTerm,
+    ShippingTerms: shippingTerms,
+    Subtotal: subtotal,
+    OtherCharges: otherCharges,
+    Total: total,
+    GstSummary: gstGroups,
+    CommentsInstructions: commentsInstructions,
+    AdditionalComments: additionalComments,
+    Items: items
+  };
+
+  fetch("/download_purchase_order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(res => {
+    if (!res.ok) throw new Error("Server error while generating PDF");
+    return res.blob();
+  })
+  .then(blob => {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${poNumber || "Purchase_Order"}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  })
+  .catch(err => {
+    console.error("Error downloading PDF:", err);
+    alert("Error generating PDF. Make sure form is submitted first.");
+  });
+}
+
+function lockForm() {
+  document.querySelectorAll("input, textarea, select, button").forEach(el => {
+    if (el.type !== "button") {   // Keep Back/Download/Submit buttons clickable
+      el.disabled = true;        // Freeze all form fields
+    }
+  });
+}
+
+</script>
+
+<!-- Hidden div to pass server data -->
+<div id="server-data"
+     data-po-number="{{ po_number | e }}"
+     data-form-locked="{{ '1' if form_locked else '0' }}"
+     style="display:none;"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const serverData = document.getElementById("server-data");
+  const poNumber = serverData.getAttribute("data-po-number").trim();
+  const formLockedFlag = serverData.getAttribute("data-form-locked") === '1';
+
+  // Determine if the form should be locked
+  const lockForm = formLockedFlag || !poNumber;
+
+  if (lockForm) {
+    // Show warning message
+    const msg = document.createElement("div");
+    msg.innerHTML = "⚠ No PO number available — form is locked.";
+    msg.style.position = "fixed";
+    msg.style.top = "0";
+    msg.style.left = "0";
+    msg.style.width = "100%";
+    msg.style.background = "rgba(255,0,0,0.1)";
+    msg.style.color = "red";
+    msg.style.textAlign = "center";
+    msg.style.fontWeight = "bold";
+    msg.style.padding = "10px";
+    msg.style.zIndex = "9999";
+    document.body.appendChild(msg);
+
+    // Disable all form fields except Back button
+    document.querySelectorAll("input, textarea, select, button").forEach(el => {
+      if (!el.id || el.id !== "backBtn") { // keep Back button clickable
+        el.disabled = true;
+        el.style.cursor = "not-allowed";
+      }
+    });
+  }
+});
+</script>
+
+</body>
+</html>

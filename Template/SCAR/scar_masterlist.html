@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SCAR Masterlist</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:linear-gradient(to right,#0052D4,#4364F7,#6FB1FC);
+  padding:20px;
+}
+
+.container{
+  background:#fff;
+  border-radius:10px;
+  padding:20px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.header{
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  color:white;
+  background:linear-gradient(to right,#0052D4,#4364F7);
+  padding:14px;
+  border-radius:6px;
+  margin-bottom:15px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:14px;
+}
+
+th, td{
+  padding:10px;
+  border:1px solid #ddd;
+  text-align:center;
+}
+
+th{
+  background:#0052D4;
+  color:white;
+}
+
+tr:nth-child(even){
+  background:#f2f6ff;
+}
+
+.view-btn{
+  padding:5px 10px;
+  background:#0052D4;
+  color:white;
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+}
+.view-btn:hover{
+  background:#003C8F;
+}
+
+
+
+/* Back button styles */
+.back-button {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  width: 40px;
+  height: 40px;
+  background-color: white;
+  color: #0052D4;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: background 0.3s, transform 0.2s;
+  z-index: 999;
+}
+
+.back-button:hover {
+  background-color: #f0f0f0;
+  transform: scale(1.1);
+}
+
+.back-button i {
+  font-size: 18px;
+}
+
+</style>
+</head>
+
+<body>
+<!-- Back Button -->
+<div class="back-button" onclick="window.location.href='/scar_dashboard'">
+  <i class="fas fa-arrow-left"></i>
+</div>
+
+<div class="container">
+  <div class="header">SCAR Masterlist</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Owner</th>
+        <th>Audit Date</th>
+        <th>Process</th>
+        <th>Auditor</th>
+        <th>Package</th>
+        <th>Attachment</th>
+        <th>Created</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="scarTable"></tbody>
+  </table>
+</div>
+
+<script>
+fetch('/scar_masterlist', {
+  headers: { 'X-Requested-With': 'XMLHttpRequest' }
+})
+.then(res => res.json())
+.then(data => {
+  const tbody = document.getElementById('scarTable');
+  tbody.innerHTML = '';
+
+  data.forEach(row => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${row.SCAR_ID}</td>
+        <td>${row.SCAR_OWNER}</td>
+        <td>${row.AUDIT_DATE}</td>
+        <td>${row.PROCESS || ''}</td>
+        <td>${row.AUDITOR || ''}</td>
+        <td>${row.PACKAGE || ''}</td>
+
+        <!-- Attachment -->
+        <td>
+          ${row.ATTACHMENT_PATH
+            ? `<a href="/scar_attachment/${row.ATTACHMENT_PATH}" target="_blank">View</a>`
+            : '-'}
+        </td>
+
+        <td>${row.CREATED_AT}</td>
+
+        <!-- Details Page -->
+        <td>
+          <button class="view-btn"
+            onclick="window.location.href='/scar/${row.SCAR_ID}'">
+            View
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+})
+.catch(err => console.error('SCAR load error:', err));
+</script>
+
+</body>
+</html>

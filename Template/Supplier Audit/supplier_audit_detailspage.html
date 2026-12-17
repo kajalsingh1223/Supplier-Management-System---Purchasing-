@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Supplier Audit Details</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:#f4f7fc;
+    padding:18px;
+    color:#344054;
+}
+
+/* ================= PAGE ================= */
+
+.page-container{
+    max-width:980px;
+    margin:auto;
+}
+
+/* ================= HEADER ================= */
+
+.top-header{
+    background:
+    linear-gradient(135deg,#003C8F,#0052D4,#3B82F6);
+    border-radius:18px;
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:20px;
+    box-shadow:0 10px 24px rgba(0,0,0,0.10);
+}
+
+.back-btn{
+    width:44px;
+    height:44px;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,0.16);
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    transform:scale(1.08);
+    background:rgba(255,255,255,0.25);
+}
+
+.header-text{
+    flex:1;
+    text-align:center;
+    padding-right:40px;
+}
+
+.header-text h1{
+    color:#fff;
+    font-size:25px;
+    margin-bottom:4px;
+}
+
+.header-text p{
+    color:rgba(255,255,255,0.92);
+    font-size:12px;
+}
+
+/* ================= CARD ================= */
+
+.details-card{
+    background:#fff;
+    border-radius:20px;
+    padding:24px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.06);
+}
+
+/* ================= BADGE ================= */
+
+.top-info-strip{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.audit-badge{
+    background:#eef4ff;
+    border:1px solid #d6e4ff;
+    color:#0052D4;
+    padding:10px 15px;
+    border-radius:12px;
+    font-size:12px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.audit-badge i{
+    color:#0052D4;
+}
+
+/* ================= EDIT BUTTON ================= */
+
+.edit-btn{
+    width:48px;
+    height:48px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    color:#fff;
+    font-size:16px;
+
+    background:
+    linear-gradient(135deg,#ff9800,#ffb74d);
+
+    box-shadow:
+    0 10px 20px rgba(255,152,0,0.28);
+
+    transition:0.3s;
+}
+
+.edit-btn:hover{
+    transform:translateY(-3px);
+}
+
+/* ================= GRID ================= */
+
+.details-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+}
+
+/* ================= BOX ================= */
+
+.detail-box{
+    background:#f8fbff;
+    border:1px solid #e3ebf5;
+    border-radius:14px;
+    padding:15px 16px;
+    transition:0.3s;
+}
+
+.detail-box:hover{
+    background:#fff;
+    border-color:#c9d9f6;
+}
+
+.full-width{
+    grid-column:1 / -1;
+}
+
+.detail-box label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+
+    font-size:11px;
+    font-weight:700;
+    color:#0052D4;
+
+    margin-bottom:10px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+}
+
+.detail-box label i{
+    font-size:13px;
+}
+
+/* ================= VALUES ================= */
+
+.detail-value{
+    font-size:14px;
+    color:#344054;
+    font-weight:500;
+    line-height:1.5;
+}
+
+.edit-input{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #cfd8ea;
+    border-radius:10px;
+    background:#fff;
+    font-size:14px;
+    outline:none;
+    transition:0.3s;
+}
+
+.edit-input:focus{
+    border-color:#0052D4;
+    box-shadow:0 0 0 3px rgba(0,82,212,0.10);
+}
+
+/* ================= STATUS ================= */
+
+.status-badge{
+    display:inline-block;
+    padding:7px 14px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:700;
+}
+
+.open{
+    background:#e8f1ff;
+    color:#0052D4;
+}
+
+.planned{
+    background:#fff3d9;
+    color:#c98a00;
+}
+
+.ongoing{
+    background:#e9f7ff;
+    color:#0077b6;
+}
+
+.completed{
+    background:#e8f8ef;
+    color:#1f9254;
+}
+
+.closed{
+    background:#ececec;
+    color:#555;
+}
+
+/* ================= FILE BUTTONS ================= */
+
+.file-btn{
+    border:none;
+    color:#fff;
+    padding:10px 15px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.file-btn:hover{
+    transform:translateY(-2px);
+}
+
+.plan-btn{
+    background:
+    linear-gradient(135deg,#00a86b,#27c48f);
+}
+
+.report-btn{
+    background:
+    linear-gradient(135deg,#00bcd4,#36c2ff);
+}
+
+.upload-main-btn{
+    background:
+    linear-gradient(135deg,#0052D4,#3B82F6);
+}
+
+/* ================= UPLOAD ================= */
+
+.upload-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:10px;
+}
+
+.upload-box{
+    border:1.5px dashed #c8d8f2;
+    background:#f8fbff;
+    border-radius:14px;
+    padding:18px;
+    text-align:center;
+    transition:0.3s;
+}
+
+.upload-box:hover{
+    border-color:#0052D4;
+    background:#eef5ff;
+}
+
+.upload-box i{
+    font-size:20px;
+    margin-bottom:10px;
+}
+
+.upload-plan i{
+    color:#00a86b;
+}
+
+.upload-report i{
+    color:#00bcd4;
+}
+
+.upload-box input[type="file"]{
+    width:100%;
+    font-size:12px;
+    border:none;
+    background:none;
+}
+
+.upload-action{
+    margin-top:18px;
+    text-align:right;
+}
+
+/* ================= POPUP ================= */
+
+.success-popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#fff;
+    padding:30px 35px;
+    border-radius:20px;
+    text-align:center;
+    z-index:9999;
+    box-shadow:0 20px 40px rgba(0,0,0,0.18);
+    display:none;
+    animation:popupShow 0.3s ease;
+}
+
+.success-popup i{
+    font-size:60px;
+    color:#22c55e;
+    margin-bottom:15px;
+}
+
+.success-popup h2{
+    color:#111827;
+    font-size:24px;
+    margin-bottom:8px;
+}
+
+.success-popup p{
+    color:#667085;
+    font-size:14px;
+}
+
+@keyframes popupShow{
+
+    from{
+        opacity:0;
+        transform:translate(-50%,-45%);
+    }
+
+    to{
+        opacity:1;
+        transform:translate(-50%,-50%);
+    }
+
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:900px){
+
+    .details-grid{
+        grid-template-columns:1fr;
+    }
+
+    .upload-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+
+@media(max-width:768px){
+
+    body{
+        padding:12px;
+    }
+
+    .details-card{
+        padding:18px 14px;
+    }
+
+    .header-text{
+        padding-right:0;
+    }
+
+    .header-text h1{
+        font-size:22px;
+    }
+
+}
+
+.audit-link{
+    text-decoration:none;
+    transition:0.25s;
+    cursor:pointer;
+}
+
+.audit-link:hover{
+    background:#0083d4;
+    color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(0,82,212,0.20);
+}
+
+.audit-link:hover i{
+    color:#fff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+<!-- ================= HEADER ================= -->
+
+<div class="top-header">
+
+    <button class="back-btn"
+    onclick="window.location.href='/supplier_audit_masterlist'">
+
+        <i class="fas fa-arrow-left"></i>
+
+    </button>
+
+    <div class="header-text">
+
+        <h1>Supplier Audit Details</h1>
+
+        <p>
+            View and manage supplier audit records
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ================= CARD ================= -->
+
+        <div class="details-card">
+
+            <!-- BADGE + EDIT -->
+
+            <div class="top-info-strip">
+
+            <a href="/Supplier_nc_form/{{ audit.audit_id }}"
+class="audit-badge audit-link">
+
+    <i class="fas fa-shield-check"></i>
+
+    Audit ID : {{ audit.audit_id }}
+
+    <i class="fas fa-arrow-up-right-from-square"
+    style="font-size:11px;"></i>
+
+</a>
+
+        <button class="edit-btn"
+        id="editBtn">
+
+            <i class="fas fa-pen"></i>
+
+        </button>
+
+    </div>
+
+    <!-- DETAILS -->
+
+    <div class="details-grid">
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-id-badge"></i>
+                Audit ID
+            </label>
+
+            <div class="detail-value">
+                {{ audit.audit_id }}
+            </div>
+
+        </div>
+
+       <div class="detail-box">
+
+    <label>
+        <i class="fas fa-building"></i>
+        Supplier Name
+    </label>
+
+    <div class="detail-value editable-field"
+    data-name="supplier_name">
+
+        {{ audit.supplier_name }}
+
+    </div>
+
+</div>
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-user-tie"></i>
+                Lead Auditor
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="lead_auditor">
+
+                {{ audit.lead_auditor }}
+
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-list-check"></i>
+                Audit Type
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="audit_type">
+
+                {{ audit.audit_type }}
+
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-calendar-days"></i>
+                Audit Start Date
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="audit_start_date">
+
+                {{ audit.audit_start_date }}
+
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-calendar-check"></i>
+                Audit End Date
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="audit_end_date">
+
+                {{ audit.audit_end_date }}
+
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-award"></i>
+                Standard Audited
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="standard_audited">
+
+                {{ audit.standard_audited }}
+
+            </div>
+
+        </div>
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-signal"></i>
+                Audit Status
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="audit_status">
+
+                {{ audit.audit_status }}
+
+            </div>
+
+        </div>
+
+        <div class="detail-box full-width">
+
+            <label>
+                <i class="fas fa-comment-dots"></i>
+                Audit Scope / Remarks
+            </label>
+
+            <div class="detail-value editable-field"
+            data-name="remarks">
+
+                {{ audit.remarks or 'No remarks available' }}
+
+            </div>
+
+        </div>
+
+        <!-- PLAN FILE -->
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-file-lines"></i>
+                Supplier Audit Plan File
+            </label>
+
+            {% if audit.audit_plan_file %}
+
+            <a href="{{ url_for(
+            'static',
+            filename='uploads/supplier_audit/' +
+            audit.audit_plan_file) }}"
+            target="_blank">
+
+                <button class="file-btn plan-btn">
+
+                    <i class="fas fa-eye"></i>
+                    View File
+
+                </button>
+
+            </a>
+
+            {% else %}
+
+            <div class="detail-value">
+
+                No file uploaded
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- REPORT FILE -->
+
+        <div class="detail-box">
+
+            <label>
+                <i class="fas fa-file-pdf"></i>
+                Supplier Audit Report File
+            </label>
+
+            {% if audit.audit_report_file %}
+
+            <a href="{{ url_for(
+            'static',
+            filename='uploads/supplier_audit/' +
+            audit.audit_report_file) }}"
+            target="_blank">
+
+                <button class="file-btn report-btn">
+
+                    <i class="fas fa-eye"></i>
+                    View File
+
+                </button>
+
+            </a>
+
+            {% else %}
+
+            <div class="detail-value">
+
+                No file uploaded
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- UPLOAD SECTION -->
+
+        <div class="detail-box full-width">
+
+            <label>
+                <i class="fas fa-cloud-upload-alt"></i>
+                Upload / Update Audit Files
+            </label>
+
+            <form id="uploadAuditFilesForm"
+            enctype="multipart/form-data">
+
+                <input type="hidden"
+                name="audit_id"
+                value="{{ audit.id }}">
+
+                <div class="upload-grid">
+
+                    <!-- PLAN -->
+
+                    <div class="upload-box upload-plan">
+
+                        <i class="fas fa-file-upload"></i>
+
+                        <div style="
+                        font-size:12px;
+                        font-weight:600;
+                        margin-bottom:10px;">
+
+                            Audit Plan File
+
+                        </div>
+
+                        <input type="file"
+                        name="audit_plan_file">
+
+                    </div>
+
+                    <!-- REPORT -->
+
+                    <div class="upload-box upload-report">
+
+                        <i class="fas fa-file-pdf"></i>
+
+                        <div style="
+                        font-size:12px;
+                        font-weight:600;
+                        margin-bottom:10px;">
+
+                            Audit Report File
+
+                        </div>
+
+                        <input type="file"
+                        name="audit_report_file">
+
+                    </div>
+
+                </div>
+
+                <div class="upload-action">
+
+                    <button type="submit"
+                    class="file-btn upload-main-btn">
+
+                        <i class="fas fa-cloud-upload-alt"></i>
+
+                        Upload Files
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- SUCCESS POPUP -->
+
+<div class="success-popup"
+id="successPopup">
+
+    <i class="fas fa-circle-check"></i>
+
+    <h2>Updated Successfully</h2>
+
+    <p>
+        Supplier audit details updated successfully.
+    </p>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+/* ================= FILE UPLOAD ================= */
+
+document.getElementById('uploadAuditFilesForm')
+
+.addEventListener('submit', async function(e){
+
+    e.preventDefault();
+
+    const planFile =
+    document.querySelector(
+    'input[name="audit_plan_file"]').files[0];
+
+    const reportFile =
+    document.querySelector(
+    'input[name="audit_report_file"]').files[0];
+
+    if(!planFile && !reportFile){
+
+        alert('⚠ Please select at least one file');
+
+        return;
+
+    }
+
+    const formData = new FormData(this);
+
+    try{
+
+        const response =
+        await fetch('/upload_supplier_audit_files', {
+
+            method:'POST',
+            body:formData
+
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            alert('✅ Files uploaded successfully');
+
+            location.reload();
+
+        }else{
+
+            alert('❌ ' + data.error);
+
+        }
+
+    }catch(err){
+
+        console.error(err);
+
+        alert('❌ Upload failed');
+
+    }
+
+});
+
+/* ================= EDIT FUNCTION ================= */
+
+let editing = false;
+
+const editBtn =
+document.getElementById('editBtn');
+
+editBtn.addEventListener('click', function () {
+
+    if (!editing) {
+
+        editing = true;
+
+        document.querySelectorAll('.editable-field')
+
+        .forEach(field => {
+
+            const value = field.innerText.trim();
+            const name = field.dataset.name;
+
+            // ✅ STATUS FIELD → DROPDOWN
+            if (name === "audit_status") {
+
+                field.innerHTML = `
+                    <select class="edit-input">
+
+                        <option value="Open" ${value === "Open" ? "selected" : ""}>Open</option>
+                        <option value="Planned" ${value === "Planned" ? "selected" : ""}>Planned</option>
+                        <option value="Ongoing" ${value === "Ongoing" ? "selected" : ""}>Ongoing</option>
+                        <option value="Completed" ${value === "Completed" ? "selected" : ""}>Completed</option>
+                        <option value="Closed" ${value === "Closed" ? "selected" : ""}>Closed</option>
+
+                    </select>
+                `;
+
+            }
+
+            // ✅ NORMAL FIELDS → INPUT
+            else {
+
+                field.innerHTML = `
+                    <input type="text"
+                    class="edit-input"
+                    value="${value}">
+                `;
+
+            }
+
+        });
+
+        editBtn.innerHTML = '<i class="fas fa-save"></i>';
+
+    }
+
+    else {
+
+        saveAudit();
+
+    }
+
+});
+/* ================= SAVE ================= */
+
+async function saveAudit() {
+
+    const formData = new FormData();
+
+    document.querySelectorAll('.editable-field')
+
+    .forEach(field => {
+
+        const name = field.dataset.name;
+
+        // ✅ works for BOTH input and select
+        const input = field.querySelector('input, select');
+
+        const value = input ? input.value : "";
+
+        formData.append(name, value);
+
+    });
+
+    try {
+
+        const response =
+        await fetch('/update_supplier_audit/{{ audit.id }}', {
+
+            method: 'POST',
+            body: formData
+
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+
+            document.getElementById('successPopup')
+                .style.display = 'block';
+
+            setTimeout(() => {
+                location.reload();
+            }, 1800);
+
+        }
+
+        else {
+            alert('❌ ' + data.error);
+        }
+
+    }
+
+    catch (err) {
+
+        console.error(err);
+        alert('❌ Update failed');
+
+    }
+}
+
+</script>
+
+</body>
+</html>

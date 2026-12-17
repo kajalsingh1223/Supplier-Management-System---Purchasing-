@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Vendor Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 800px;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      position: relative;
+    }
+
+    .header {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: #0052D4;
+      padding: 15px 20px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+      width: 35%;
+    }
+
+    td {
+      background-color: #f9f9f9;
+    }
+
+    td.editing {
+      background-color: #fffce6;
+      border: 1px dashed #aaa;
+    }
+
+    input.edit-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .button-row {
+      text-align: center;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .save-btn, .cancel-btn {
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 0 10px;
+      font-weight: bold;
+    }
+
+    .save-btn:hover { background-color: #003C8F; }
+    .cancel-btn { background-color: gray; }
+    .cancel-btn:hover { background-color: #555; }
+
+    .back-link {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .back-link a {
+      text-decoration: none;
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+    }
+
+    .back-link a:hover {
+      background-color: #003C8F;
+    }
+
+    .edit-floating-btn {
+      position: absolute;
+      bottom: 25px;
+      right: 25px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      padding: 14px 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      transition: 0.3s;
+    }
+
+    .edit-floating-btn:hover { background-color: #003C8F; }
+
+    /* SUCCESS POPUP */
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 30px 40px;
+      text-align: center;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      z-index: 999;
+      display: none;
+    }
+
+    .popup h3 {
+      margin: 0;
+      font-size: 20px;
+      color: #0052D4;
+    }
+
+    .popup i {
+      font-size: 55px;
+      color: #28a745;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header"><i class="fas fa-id-card"></i> Vendor Details</div>
+
+  <form id="edit-form" method="POST">
+    <table id="vendor-table">
+      <tr><th>Vendor Name</th><td name="Vendor">{{ vendor.Vendor }}</td></tr>
+      <tr><th>Material Type</th><td name="MaterialType">{{ vendor.MaterialType or '—' }}</td></tr>
+      <tr><th>Country</th><td name="Country">{{ vendor.Country or '—' }}</td></tr>
+      <tr><th>Local/International</th><td name="LocalOrInternational">{{ vendor.LocalOrInternational or '—' }}</td></tr>
+      <tr><th>Contact Person</th><td name="ContactPerson">{{ vendor.ContactPerson or '—' }}</td></tr>
+      <tr><th>Contact Number</th><td name="ContactNumber">{{ vendor.ContactNumber or '—' }}</td></tr>
+      <tr><th>Email</th><td name="ContactEmail">{{ vendor.ContactEmail or '—' }}</td></tr>
+      <tr><th>Vendor Address</th><td name="VendorAddress">{{ vendor.VendorAddress or '—' }}</td></tr>
+      <tr><th>Bank Name</th><td name="BankName">{{ vendor.BankName or '—' }}</td></tr>
+      <tr><th>Bank Address</th><td name="BankAddress">{{ vendor.BankAddress or '—' }}</td></tr>
+      <tr><th>Bank Account Number</th><td name="BankAccountNumber">{{ vendor.BankAccountNumber or '—' }}</td></tr>
+      <tr><th>IFSC/SWIFT Code</th><td name="IFSCOrSWIFTCode">{{ vendor.IFSCOrSWIFTCode or '—' }}</td></tr>
+      <tr><th>GST Details</th><td name="GSTDetails">{{ vendor.GSTDetails or '—' }}</td></tr>
+      <tr><th>Agent/End Supplier</th><td name="AgentOrEndSupplier">{{ vendor.AgentOrEndSupplier or '—' }}</td></tr>
+    </table>
+
+    <div class="button-row" id="button-row">
+      <button type="button" class="save-btn" onclick="saveChanges()">Save</button>
+      <button type="button" class="cancel-btn" onclick="cancelEdit()">Cancel</button>
+    </div>
+  </form>
+
+  <div class="back-link">
+    <a href="{{ url_for('approve_vendorlist') }}"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+  </div>
+
+  <button class="edit-floating-btn" id="edit-btn"><i class="fas fa-edit"></i></button>
+
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="successPopup">
+  <i class="fas fa-check-circle"></i>
+  <h3>Vendor Updated Successfully!</h3>
+</div>
+
+<script>
+let originalData = {};
+let editing = false;
+
+document.getElementById("edit-btn").addEventListener("click", () => {
+  if (editing) return;
+  editing = true;
+
+  document.querySelectorAll('#vendor-table td').forEach(td => {
+    const field = td.getAttribute('name');
+    if (!field) return;
+
+    const oldValue = td.innerText.trim();
+    originalData[field] = oldValue;
+
+    td.classList.add("editing");
+
+    const input = document.createElement("input");
+    input.classList.add("edit-input");
+    input.value = oldValue === '—' ? '' : oldValue;
+
+    td.innerHTML = "";
+    td.appendChild(input);
+  });
+
+  document.getElementById("button-row").style.display = "block";
+});
+
+function cancelEdit() {
+  for (const [key, value] of Object.entries(originalData)) {
+    const td = document.querySelector(`td[name="${key}"]`);
+    td.innerHTML = value || '—';
+    td.classList.remove("editing");
+  }
+  document.getElementById('button-row').style.display = 'none';
+  editing = false;
+}
+
+function showPopup() {
+  const popup = document.getElementById("successPopup");
+  popup.style.display = "block";
+
+  setTimeout(() => {
+    popup.style.display = "none";
+    location.reload();
+  }, 1500);
+}
+
+function saveChanges() {
+  const formData = new FormData();
+
+  document.querySelectorAll('#vendor-table td').forEach(td => {
+    const field = td.getAttribute('name');
+    if (!field) return;
+
+    const input = td.querySelector('input');
+    const value = input ? input.value.trim() : td.innerText.trim();
+    formData.append(field, value);
+  });
+
+  fetch(window.location.pathname.replace('/details', '/update'), {
+    method: 'POST',
+    body: formData
+  })
+  .then(res => res.json())
+  .then(result => {
+    if (result.message) {
+      showPopup();
+    } else {
+      alert("Error updating vendor.");
+    }
+  });
+}
+</script>
+
+</body>
+</html>

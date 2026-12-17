@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supplier Audit Non-Conformance</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+/* ================= BODY ================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#eef3f9;
+    color:#1e293b;
+}
+
+/* ================= HEADER ================= */
+
+.top-header{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb);
+    padding:16px 28px;
+    border-bottom:3px solid #60a5fa;
+    box-shadow:0 3px 12px rgba(0,0,0,0.08);
+}
+
+.top-header h1{
+    color:#fff;
+    font-size:21px;
+    font-weight:650;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.top-header p{
+    margin-top:4px;
+    margin-left:34px;
+    color:#dbeafe;
+    font-size:12px;
+}
+
+/* ================= CONTAINER ================= */
+
+.container{
+    max-width:1380px;
+    margin:22px auto;
+    padding:0 16px;
+}
+
+/* ================= CARD ================= */
+
+.card{
+    background:#fff;
+    border-radius:16px;
+    padding:22px;
+    margin-bottom:22px;
+    border:1px solid #e2e8f0;
+    box-shadow:0 4px 14px rgba(15,23,42,0.06);
+}
+
+/* ================= SECTION TITLE ================= */
+
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.icon-box{
+    width:38px;
+    height:38px;
+    border-radius:11px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size:14px;
+}
+
+.section-title h2{
+    font-size:16px;
+    color:#0f172a;
+    font-weight:650;
+}
+
+.section-title p{
+    font-size:12px;
+    color:#64748b;
+    margin-top:2px;
+}
+
+/* ================= FORM ================= */
+
+.form-row{
+    display:flex;
+    align-items:flex-end;
+    gap:10px;
+    flex-wrap:nowrap;
+}
+
+.field{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    min-width:120px;
+}
+
+.field.big{
+    flex:2;
+    min-width:260px;
+}
+
+label{
+    font-size:11px;
+    font-weight:650;
+    color:#334155;
+    margin-bottom:6px;
+}
+
+/* ================= INPUT ================= */
+
+input,
+select{
+    width:100%;
+    height:41px;
+    border:1px solid #dbe4f0;
+    border-radius:10px;
+    padding:0 12px;
+    background:#f8fbff;
+    font-size:13px;
+    transition:0.2s;
+}
+
+input:focus,
+select:focus{
+    outline:none;
+    border-color:#2563eb;
+    background:#fff;
+    box-shadow:0 0 0 3px rgba(37,99,235,0.10);
+}
+
+input[readonly]{
+    background:#edf2f7;
+    font-weight:600;
+}
+
+/* ================= BUTTON ================= */
+
+.btn-field{
+    width:105px;
+}
+
+.submit-btn{
+    width:100%;
+    height:41px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:#fff;
+    font-size:13px;
+    font-weight:650;
+    cursor:pointer;
+    transition:0.2s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    box-shadow:0 4px 10px rgba(37,99,235,0.18);
+}
+
+.submit-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 6px 14px rgba(37,99,235,0.25);
+}
+
+/* ================= TABLE ================= */
+
+.table-wrapper{
+    overflow-x:auto;
+    border-radius:12px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+/* ================= TABLE HEAD ================= */
+
+thead{
+    background:linear-gradient(135deg,#1e40af,#2563eb);
+}
+
+th{
+    padding:14px;
+    color:#fff;
+    font-size:12px;
+    font-weight:650;
+    text-align:left;
+}
+
+/* ================= TABLE BODY ================= */
+
+td{
+    padding:14px;
+    font-size:13px;
+    border-bottom:1px solid #edf2f7;
+    color:#334155;
+}
+
+tbody tr{
+    transition:0.2s;
+}
+
+tbody tr:hover{
+    background:#f8fbff;
+}
+
+/* ================= BADGES ================= */
+
+.badge{
+    padding:5px 12px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:700;
+    display:inline-block;
+}
+
+/* FINDING */
+
+.open{
+    background:#fff4db;
+    color:#d97706;
+}
+
+.pending{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.closed{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+/* VERIFICATION */
+
+.verified{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.rejected{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1200px){
+
+    .form-row{
+        flex-wrap:wrap;
+    }
+
+    .field{
+        min-width:220px;
+    }
+
+    .field.big{
+        min-width:320px;
+    }
+
+    .btn-field{
+        width:100%;
+    }
+
+    .submit-btn{
+        width:100%;
+    }
+}
+
+@media(max-width:768px){
+
+    .top-header h1{
+        font-size:18px;
+    }
+
+    .top-header p{
+        margin-left:0;
+        margin-top:8px;
+    }
+
+    .form-row{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .field,
+    .field.big,
+    .btn-field{
+        width:100%;
+        min-width:100%;
+    }
+}
+
+/* ================= HEADER ================= */
+
+.top-header{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb);
+    padding:16px 28px;
+    border-bottom:3px solid #60a5fa;
+    box-shadow:0 3px 12px rgba(0,0,0,0.08);
+    position:relative;
+}
+
+.header-flex{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+}
+
+/* CENTER TEXT */
+
+.header-content{
+    text-align:center;
+}
+
+.top-header h1{
+    color:#fff;
+    font-size:21px;
+    font-weight:650;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+}
+
+.top-header p{
+    margin-top:4px;
+    color:#dbeafe;
+    font-size:12px;
+}
+
+/* BACK BUTTON */
+
+.back-btn{
+    position:absolute;
+    left:0;
+
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.16);
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+    transition:0.25s;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    backdrop-filter:blur(4px);
+}
+
+.back-btn:hover{
+    transform:translateY(-2px);
+    background:rgba(255,255,255,0.24);
+    box-shadow:0 6px 14px rgba(0,0,0,0.18);
+}
+
+/* ================= VIEW BUTTON ================= */
+
+.view-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 14px;
+    border-radius:10px;
+    text-decoration:none;
+    font-size:12px;
+    font-weight:600;
+    color:#fff;
+    background:linear-gradient(135deg,#2549eb,#1d6ed8);
+    transition:0.25s;
+    box-shadow:0 4px 10px rgba(37,99,235,0.18);
+}
+
+.view-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 14px rgba(37,99,235,0.25);
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<div class="top-header">
+
+    <div class="header-flex">
+
+        <button class="back-btn"
+        onclick="history.back()">
+
+            <i class="fas fa-arrow-left"></i>
+
+        </button>
+
+        <div class="header-content">
+
+            <h1>
+                <i class="fas fa-shield-halved"></i>
+                Supplier Audit Non-Conformance System
+            </h1>
+
+            <p>
+                Track, verify and manage supplier audit findings efficiently
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= MAIN CONTAINER ================= -->
+
+<div class="container">
+
+    <!-- ================= FORM CARD ================= -->
+
+    <div class="card">
+
+        <div class="section-title">
+
+            <div class="icon-box">
+                <i class="fas fa-plus"></i>
+            </div>
+
+            <div>
+                <h2>Add Non-Conformance Record</h2>
+                <p>Create and manage supplier audit findings</p>
+            </div>
+
+        </div>
+
+        <form id="ncForm">
+
+            <div class="form-row">
+
+                <div class="field">
+                    <label>Audit ID</label>
+                    <input type="text"
+                           name="audit_id"
+                           value="{{ audit.audit_id }}"
+                           readonly>
+                </div>
+
+                    <div class="field">
+
+                    <label>NC ID</label>
+
+                    <input type="text"
+                        name="nc_id"
+                        id="nc_id"
+                        readonly>
+
+                </div>
+
+                <div class="field big">
+                    <label>Non-Conformance Description</label>
+                    <input type="text"
+                           name="nc_description"
+                           placeholder="Enter Description"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label>Owner</label>
+                    <input type="text"
+                           name="nc_owner"
+                           placeholder="Owner Name"
+                           required>
+                </div>
+
+               <div class="field">
+    <label>Finding Status</label>
+
+    <select name="finding_status" disabled>
+
+        <option selected>Pending</option>
+        <option>Closed</option>
+
+    </select>
+
+    <!-- hidden input for form submit -->
+    <input type="hidden"
+           name="finding_status"
+           value="Pending">
+
+</div>
+
+<div class="field">
+
+    <label>Verification Status</label>
+
+    <select name="verification_status" disabled>
+
+        <option selected>Pending</option>
+        <option>Verified</option>
+        <option>Rejected</option>
+
+    </select>
+
+    <!-- hidden input for form submit -->
+    <input type="hidden"
+           name="verification_status"
+           value="Pending">
+
+</div>
+
+                <div class="btn-field">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-save"></i>
+                        Submit
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- ================= TABLE CARD ================= -->
+
+    <div class="card">
+
+        <div class="section-title">
+
+            <div class="icon-box">
+                <i class="fas fa-table"></i>
+            </div>
+
+            <div>
+                <h2>Existing Non-Conformance Records</h2>
+                <p>View all submitted audit findings</p>
+            </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+            <table>
+
+            <thead>
+                <tr>
+                    <th>NC ID</th>
+                    <th>Description</th>
+                    <th>Owner</th>
+                    <th>Finding Status</th>
+                    <th>Verification Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+                <tbody id="ncTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+/* ================= LOAD TABLE ================= */
+
+async function loadNC(){
+
+    const res = await fetch("/get_nc_status/{{ audit.audit_id }}");
+    const data = await res.json();
+
+    let rows = "";
+
+    data.forEach(i => {
+
+        let findingClass = i.finding_status.toLowerCase();
+        let verificationClass = i.verification_status.toLowerCase();
+
+            rows += `
+            <tr>
+
+                <td>${i.nc_id}</td>
+
+                <td>${i.nc_description}</td>
+
+                <td>${i.nc_owner}</td>
+
+                <td>
+                    <span class="badge ${findingClass}">
+                        ${i.finding_status}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="badge ${verificationClass}">
+                        ${i.verification_status}
+                    </span>
+                </td>
+
+                <td>
+
+                    <a href="/nc_details/${i.id}"
+                    style="
+                        text-decoration:none;
+                    ">
+
+                        <button style="
+                            border:none;
+                            background:linear-gradient(135deg,#2563eb,#1d4ed8);
+                            color:#fff;
+                            padding:7px 14px;
+                            border-radius:8px;
+                            cursor:pointer;
+                            font-size:12px;
+                            font-weight:600;
+                        ">
+
+                            <i class='fas fa-eye'></i>
+                            View
+
+                        </button>
+
+                    </a>
+
+                </td>
+
+            </tr>
+            `;
+    });
+
+    document.getElementById("ncTableBody").innerHTML = rows;
+}
+
+/* ================= SUBMIT FORM ================= */
+
+document.getElementById("ncForm")
+.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const res = await fetch("/submit_nc_status",{
+        method:"POST",
+        body:new FormData(this)
+    });
+
+    const data = await res.json();
+
+    if(data.success){
+
+        alert("Saved Successfully");
+
+            this.reset();
+
+        document.querySelector(
+        'input[name="audit_id"]').value =
+        "{{ audit.audit_id }}";
+
+        loadNC();
+
+        loadNextNCID();
+
+    }else{
+
+        alert("Error Saving Data");
+
+    }
+
+});
+
+/* ================= INITIAL LOAD ================= */
+
+loadNC();
+
+
+
+/* ================= AUTO NC ID ================= */
+
+async function loadNextNCID(){
+
+    const auditId =
+    document.querySelector(
+    'input[name="audit_id"]').value;
+
+    const res =
+    await fetch(`/get_next_nc_id/${auditId}`);
+
+    const data = await res.json();
+
+    if(data.success){
+
+        document.getElementById("nc_id").value =
+        data.nc_id;
+
+    }
+}
+
+/* ================= INITIAL ================= */
+
+loadNextNCID();
+
+</script>
+
+</body>
+</html>

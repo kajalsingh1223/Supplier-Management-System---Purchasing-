@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Epoxy IQA COC Inspection - Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 82, 212, 0.2);
+      max-width: 800px;
+      width: 100%;
+    }
+
+    h2 {
+      background-color: #0052D4;
+      color: white;
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 18px;
+      font-size: 26px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #cbd2dc;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #f1f5fb;
+      color: #003a80;
+      width: 30%;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .back-link {
+      margin-top: 25px;
+      text-align: center;
+    }
+
+    .back-link a {
+      text-decoration: none;
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 15px;
+      transition: background-color 0.3s ease;
+    }
+
+    .back-link a:hover {
+      background-color: #003C8F;
+    }
+
+    .back-link i {
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2><i class="fas fa-clipboard-list"></i>  New Wire IQA COC Inspection Details</h2>
+
+    <table>
+      <tr><th>ID</th><td>{{ row.id }}</td></tr>
+      <tr><th>Lot Number</th><td>{{ row.lot_number }}</td></tr>
+      <tr><th>Qty</th><td>{{ row.qty }}</td></tr>
+      <tr><th>Part Number</th><td>{{ row.part_number }}</td></tr>
+      <tr><th>Material Type</th><td>{{ row.material_type }}</td></tr>
+      <tr><th>Supplier</th><td>{{ row.supplier }}</td></tr>
+      <tr><th>Date Inspected</th><td>{{ row.date_inspected }}</td></tr>
+       <tr><th>IQA Inspector</th><td>{{ row.iqa_inspector }}</td></tr>
+      <tr><th>COC Result</th><td>{{ row.coc_results }}</td></tr>
+      <tr><th>Submitted At</th><td>{{ row.submitted_at or '—' }}</td></tr>
+    </table>
+
+    <div class="back-link">
+      <a href="/Epoxy-Iqa-masterlist"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+    </div>
+  </div>
+
+</body>

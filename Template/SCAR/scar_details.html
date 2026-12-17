@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SCAR Details</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 82, 212, 0.2);
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    /* ===== HEADER ===== */
+    h2 {
+      color: #003a80;
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 18px;
+      font-size: 32px;
+      background: #d9e6fd;
+      border-left: 6px solid #0052D4;
+      border-radius: 10px;
+    }
+
+    h2 i {
+      margin-right: 12px;
+      color: #003a80;
+    }
+
+    /* ===== SECTION HEADERS ===== */
+    h3 {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      margin-top: 30px;
+      border-radius: 6px;
+      font-size: 20px;
+    }
+
+    h3 i {
+      margin-right: 10px;
+    }
+
+    /* ===== TABLE ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background-color: #fdfdfd;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid #cbd2dc;
+      font-size: 14px;
+      vertical-align: top;
+    }
+
+    th {
+      width: 30%;
+      background: #f1f5fb;
+      color: #222;
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-block;
+      padding: 8px 16px;
+      background-color: #0052D4;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      background-color: #003C8F;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background-color: #545b62;
+    }
+
+    .no-attachment {
+      font-style: italic;
+      color: gray;
+    }
+
+    .action-bar {
+      margin-top: 35px;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- PAGE HEADER -->
+  <h2>
+    <i class="fas fa-clipboard-check"></i>
+    SCAR Details
+  </h2>
+
+  <!-- GENERAL INFORMATION -->
+  <h3><i class="fas fa-info-circle"></i> General Information</h3>
+  <table>
+    <tr>
+      <th>SCAR ID</th>
+      <td><strong>{{ scar.SCAR_ID }}</strong></td>
+    </tr>
+    <tr><th>SCAR Owner</th><td>{{ scar.SCAR_OWNER }}</td></tr>
+    <tr><th>Audit Date</th><td>{{ scar.AUDIT_DATE }}</td></tr>
+    <tr><th>Process</th><td>{{ scar.PROCESS }}</td></tr>
+    <tr><th>Auditor</th><td>{{ scar.AUDITOR }}</td></tr>
+    <tr><th>Package</th><td>{{ scar.PACKAGE }}</td></tr>
+  </table>
+
+  <!-- NON-CONFORMANCE -->
+  <h3><i class="fas fa-triangle-exclamation"></i> Non-Conformance</h3>
+  <table>
+    <tr>
+      <th>Description</th>
+      <td>{{ scar.NC_DESCRIPTION }}</td>
+    </tr>
+  </table>
+
+  <!-- ATTACHMENT -->
+  <h3><i class="fas fa-paperclip"></i> Attachment</h3>
+  <table>
+    <tr>
+      <th>File</th>
+      <td>
+        {% if scar.ATTACHMENT_PATH %}
+          <a class="btn"
+             href="{{ url_for('scar_attachment', filename=scar.ATTACHMENT_PATH) }}"
+             target="_blank">
+            <i class="fas fa-file-pdf"></i> View Attachment
+          </a>
+        {% else %}
+          <span class="no-attachment">No attachment uploaded</span>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <!-- SYSTEM INFO -->
+  <h3><i class="fas fa-clock"></i> System Information</h3>
+  <table>
+    <tr>
+      <th>Created At</th>
+      <td>{{ scar.CREATED_AT }}</td>
+    </tr>
+  </table>
+
+  <!-- ACTION BUTTONS -->
+  <div class="action-bar">
+    <a href="/scar_masterlist_page" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Back to Masterlist
+    </a>
+
+   <a href="/corrective_action_form/{{ scar.SCAR_ID }}" class="btn">
+  <i class="fas fa-list-check"></i> Open Corrective Action
+</a>
+
+
+
+  </div>
+
+</div>
+</body>
+</html>

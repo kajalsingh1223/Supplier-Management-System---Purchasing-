@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IT Asset Masterlist</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    /* Body and container */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* Back button */
+    .back-button {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      width: 36px;
+      height: 36px;
+      background-color: white;
+      color: #0052D4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background 0.3s, transform 0.2s;
+      z-index: 999;
+    }
+    .back-button:hover {
+      background-color: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    /* Header icon box */
+    .icon-box {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 25px;
+    }
+    .icon-box i {
+      margin-right: 10px;
+      font-size: 22px;
+    }
+
+    /* Search bar */
+    .search-bar {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: flex-start;
+    }
+    .search-bar input {
+      padding: 10px;
+      width: 300px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    /* Table styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 14px;
+    }
+    th {
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+    tr:hover {
+      background-color: #f5faff;
+    }
+    .view-link {
+      color: #0052D4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .view-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Status badges (from your original IT Asset Masterlist) */
+    .status {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 20px;
+      text-align: center;
+      display: inline-block;
+      min-width: 80px;
+      text-transform: capitalize;
+      font-size: 13px;
+      user-select: none;
+    }
+    .status-approved {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .status-rejected {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .status-pending {
+      background-color: #e2e3e5;
+      color: #6c757d;
+      border: 1px solid #d6d8db;
+      font-style: italic;
+    }
+
+    /* Upload button style */
+    .upload-btn {
+      background-color: #d5dae4;
+      color: #1a202c;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+    .upload-btn:hover {
+      background-color: #c1cbd9;
+    }
+
+    /* Modal styling — slide in from right */
+#quotationSection {
+  display: none;
+  position: fixed;
+  top: 20px;
+  right: 30px;
+
+  width: 280px;
+
+  max-height: calc(100vh - 40px);
+
+  background: white;
+  padding: 12px 18px;
+
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.2);
+
+  z-index: 10000;
+
+  animation: slideInRight 0.3s ease forwards;
+
+  border: 2px solid #0052D4;
+  box-sizing: border-box;
+  font-size: 13px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+    #quotationSection.show {
+      display: block;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Modal title */
+    #quotationSection h3 {
+  margin: 0 0 8px 0;
+  font-weight: 700;
+  color: #0052D4;
+  text-align: center;
+  font-size: 15px;
+}
+
+    /* Labels and inputs */
+   #quotationSection label {
+  display: block;
+  margin-top: 7px;
+  margin-bottom: 3px;
+  font-weight: 600;
+  color: #444;
+  font-size: 12px;
+}
+    #quotationSection input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background-color: #f9f9f9;
+      user-select: none;
+      color: #555;
+    }
+    #quotationSection input[type="file"] {
+      width: 100%;
+      margin-bottom: 10px;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* Modal buttons */
+    #quotationSection button {
+      width: 48%;
+      padding: 10px 0;
+      margin-top: 15px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      font-size: 14px;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+    #quotationSubmitBtn {
+      background-color: #0052D4;
+      color: white;
+      margin-right: 4%;
+    }
+    #quotationSubmitBtn:hover {
+      background-color: #003f9e;
+    }
+    #quotationSection button.cancel-btn {
+      background-color: #6c757d;
+      color: white;
+    }
+    #quotationSection button.cancel-btn:hover {
+      background-color: #545b62;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      #quotationSection {
+        width: 90vw;
+        top: 80px;
+        right: 5%;
+      }
+      .search-bar input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Back button -->
+  <div class="back-button" onclick="window.location.href='/Dashboard'">
+    <i class="fas fa-arrow-left"></i>
+  </div>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="icon-box">
+      <i class="fas fa-laptop"></i><span>IT Asset Masterlist</span>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Search..." />
+    </div>
+   
+
+    <!-- Table -->
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Requested Date</th>
+          <th>Required Date</th>
+          <th>PR ID</th>
+          <th>IT Required ID</th>
+          <th>Requested By</th>
+          <th>HOD Approval</th>
+          <th>IT Manager</th>
+          <th>Upload Quotation</th>
+          <th>Created At</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+          <td>{{ row['employee_name'] }}</td>
+          <td>{{ row['department'] }}</td>
+          <td>{{ row['requested_date'] }}</td>
+          <td>{{ row['approved_date'] }}</td>
+          <td>{{ row['doc_no'] }}</td>
+          <td>{{ row['rev_no'] }}</td>
+          <td>{{ row['approver_requested_by'] }}</td>
+
+          <td>
+          <span class="status
+            {% if row['level1_status'] == 'Approved' %}status-approved
+            {% elif row['level1_status'] == 'Rejected' %}status-rejected
+            {% else %}status-pending{% endif %}">
+            
+            {% if row['level1_status'] in ['Approved', 'Rejected'] %}
+              {{ row['level1_status'] }}
+            {% else %}
+              Pending
+            {% endif %}
+          </span>
+        </td>
+
+        <td>
+          <span class="status
+            {% if row['level2_status'] == 'Approved' %}status-approved
+            {% elif row['level2_status'] == 'Rejected' %}status-rejected
+            {% else %}status-pending{% endif %}">
+            
+            {% if row['level2_status'] in ['Approved', 'Rejected'] %}
+              {{ row['level2_status'] }}
+            {% else %}
+              Pending
+            {% endif %}
+          </span>
+        </td>
+
+<td>
+  {% set quotations = row['upload_quotation'] %}
+
+  {# ❌ If any quotation level rejected → allow upload again #}
+  {% if row['quotation_level1_status'] == 'Rejected'
+      or row['quotation_level2_status'] == 'Rejected'
+      or row['quotation_level3_status'] == 'Rejected'
+      or row['quotation_level4_status'] == 'Rejected' %}
+
+        {% if is_procurement %}
+    <button class="upload-btn"
+            data-docno="{{ row['doc_no'] }}"
+            data-department="{{ row['department'] }}"
+            onclick="openUploadQuotationModal(this)">
+      Upload
+    </button>
+    {% else %}
+    <button class="upload-btn" disabled
+            style="opacity:.5;cursor:not-allowed;">
+      Upload
+    </button>
+    {% endif %}
+
+  {# ✅ If all 4 levels approved → show PO link #}
+  {% elif row['quotation_level1_status'] == 'Approved'
+      and row['quotation_level2_status'] == 'Approved'
+      and row['quotation_level3_status'] == 'Approved'
+      and row['quotation_level4_status'] == 'Approved' %}
+
+      {% if is_procurement %}
+    <a href="/Or?prid={{ row['doc_no'] }}"
+       class="status status-approved po-check-link"
+       data-docno="{{ row['doc_no'] }}">
+      Approved
+    </a>
+    {% else %}
+    <span class="status status-approved"
+          style="opacity:.6;cursor:not-allowed;">
+      Approved
+    </span>
+    {% endif %}
+
+  {# ⏳ If quotation uploaded but not fully approved → pending #}
+  {% elif quotations and quotations != '[]' %}
+      <span class="status status-pending">Pending</span>
+
+  {# 📤 If no quotation yet → allow upload (only after level1 & 2 approved) #}
+  {% elif row['level1_status'] == 'Approved' and row['level2_status'] == 'Approved' %}
+
+          {% if is_procurement %}
+    <button class="upload-btn"
+            data-docno="{{ row['doc_no'] }}"
+            data-department="{{ row['department'] }}"
+            onclick="openUploadQuotationModal(this)">
+      Upload
+    </button>
+    {% else %}
+    <button class="upload-btn" disabled
+            style="opacity:.5;cursor:not-allowed;">
+      Upload
+    </button>
+    {% endif %}
+
+  {# 🔒 Otherwise disable upload #}
+  {% else %}
+      <button class="upload-btn" disabled
+              style="background-color: #f0f0f0; color: #999; cursor: not-allowed;">
+        Upload
+      </button>
+  {% endif %}
+</td>
+
+
+          <td>{{ row['created_at'] }}</td>
+          <td><a class="view-link" href="/view-slip/{{ row['id'] }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Upload Quotation Modal -->
+  <div id="quotationSection" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Upload Quotations</h3>
+    <form id="quotationFormInline" enctype="multipart/form-data" autocomplete="off">
+      <label for="manual_id">PR ID</label>
+      <input type="text" id="manual_id" name="id" readonly>
+
+      <label for="manual_department">Department</label>
+      <input type="text" id="manual_department" name="department" readonly>
+
+    <label>Vendor 1 Name</label>
+    <input
+        type="text"
+        name="vendor_names[]"
+        placeholder="Enter Vendor 1 Name">
+
+    <label>Quotation 1</label>
+    <input
+        type="file"
+        name="quotation_files[]"
+        accept=".pdf,.jpg,.png,.jpeg,.doc,.docx,.xls,.xlsx">
+
+
+    <label>Vendor 2 Name</label>
+    <input
+        type="text"
+        name="vendor_names[]"
+        placeholder="Enter Vendor 2 Name">
+
+    <label>Quotation 2</label>
+    <input
+        type="file"
+        name="quotation_files[]"
+        accept=".pdf,.jpg,.png,.jpeg,.doc,.docx,.xls,.xlsx">
+
+
+    <label>Vendor 3 Name</label>
+    <input
+        type="text"
+        name="vendor_names[]"
+        placeholder="Enter Vendor 3 Name">
+
+    <label>Quotation 3</label>
+    <input
+        type="file"
+        name="quotation_files[]"
+        accept=".pdf,.jpg,.png,.jpeg,.doc,.docx,.xls,.xlsx">
+
+
+    <label>Comparison Sheet</label>
+    <input
+        type="file"
+        name="quotation_files[]"
+        accept=".pdf,.jpg,.png,.jpeg,.doc,.docx,.xls,.xlsx">
+
+
+          <div style="display: flex; justify-content: space-between;">
+            <button type="button" id="quotationSubmitBtn">Submit</button>
+            <button type="button" class="cancel-btn" onclick="closeUploadQuotationModal()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+  <script>
+    // Search functionality
+    function searchTable() {
+      const input = document.getElementById("searchInput");
+      const filter = input.value.toLowerCase();
+      const rows = document.querySelectorAll("table tbody tr");
+      rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? "" : "none";
+      });
+    }
+
+    // Open upload modal with data from button attributes
+function openUploadQuotationModal(buttonElem) {
+  const docNo = buttonElem.getAttribute("data-docno");      // Get doc_no
+  const department = buttonElem.getAttribute("data-department");
+
+  document.getElementById("manual_id").value = docNo;        // Set PR ID input to doc_no
+  document.getElementById("manual_department").value = department;
+
+  document.getElementById("quotationSection").classList.add("show");
+}
+
+
+    // Close upload modal and reset form
+    function closeUploadQuotationModal() {
+      document.getElementById("quotationFormInline").reset();
+      document.getElementById("quotationSection").classList.remove("show");
+    }
+
+    // Submit upload form via fetch API
+    document.getElementById("quotationSubmitBtn").addEventListener("click", function () {
+      const form = document.getElementById("quotationFormInline");
+      const formData = new FormData(form);
+
+      // Validate at least one file selected
+      const files = form.querySelectorAll('input[type="file"]');
+
+      const vendorInputs = form.querySelectorAll(
+        'input[name="vendor_names[]"]'
+      );
+
+      let hasFile = false;
+      let validationFailed = false;
+
+      files.forEach((input, index) => {
+
+        if (input.files.length > 0) {
+
+          // First 3 = vendor quotations
+          if (index < 3) {
+
+            const vendorName =
+              vendorInputs[index].value.trim();
+
+            if (!vendorName) {
+
+              alert(
+                "Please enter Vendor " +
+                (index + 1) +
+                " Name."
+              );
+
+              vendorInputs[index].focus();
+
+              validationFailed = true;
+              return;
+            }
+
+            hasFile = true;
+
+          } else {
+
+            // 4th file = Comparison Sheet
+            hasFile = true;
+          }
+        }
+      });
+
+      if (validationFailed) {
+        return;
+      }
+
+      if (!hasFile) {
+        alert("Please select at least one file.");
+        return;
+      }
+
+      fetch("/upload-itasset-quotation", {
+        method: "POST",
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.error) {
+          alert("Error: " + data.error);
+          return;
+        }
+        alert(data.message || "Quotations uploaded successfully!");
+        closeUploadQuotationModal();
+
+        // Change upload button to pending text
+            const currentUploadBtn = document.querySelector(
+        `button.upload-btn[data-docno='${formData.get('id')}']`
+      );
+        if (currentUploadBtn) {
+          currentUploadBtn.parentElement.innerHTML = '<span class="status status-pending">Pending</span>';
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Upload failed.");
+      });
+    });
+
+document.addEventListener("DOMContentLoaded", async function () {
+  const links = document.querySelectorAll(".po-check-link");
+
+  for (const link of links) {
+    const docNo = link.getAttribute("data-docno");
+    if (!docNo) continue;
+
+    try {
+      const res = await fetch(`/api/check_po_data?doc_no=${docNo}`);
+      const data = await res.json();
+
+if (data.has_data === true) {
+  // Disable the link and update label
+  link.removeAttribute("href");
+  link.style.pointerEvents = "none";
+  link.style.color = "#999";
+  link.style.cursor = "not-allowed";
+  link.textContent = "PO Credited";
+  link.title = "This PO has already been credited and cannot be modified.";
+}
+
+    } catch (err) {
+      console.error("Error checking PO data for", docNo, err);
+    }
+  }
+});
+
+    
+  </script>
+
+</body>
+
+
+
+
+</html>

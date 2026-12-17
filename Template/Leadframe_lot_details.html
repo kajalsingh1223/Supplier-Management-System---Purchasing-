@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lead Frame Inspection - Full Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 82, 212, 0.2);
+      max-width: 1200px;
+      width: 100%;
+    }
+    h2 {
+      color: #003a80;
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 18px;
+      font-size: 32px;
+      background: #d9e6fd;
+      border-left: 6px solid #0052D4;
+      border-radius: 10px;
+    }
+    h3 {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      margin-top: 30px;
+      border-radius: 6px;
+      font-size: 20px;
+      text-align: center;
+    }
+    h4 {
+      background-color: #d9e6fd;
+      padding: 8px 14px;
+      border-left: 5px solid #0052D4;
+      margin-top: 20px;
+      border-radius: 4px;
+      font-size: 16px;
+      color: #003a80;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 10px 14px;
+      border: 1px solid #cbd2dc;
+      font-size: 14px;
+    }
+    th {
+      width: 30%;
+      background: #f1f5fb;
+    }
+    .section { margin-top: 15px; }
+    .back { margin-top: 40px; text-align: center; }
+    .back a {
+      text-decoration: none;
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+
+.editing {
+  background-color: #fff3cd;
+}
+
+
+.edit-floating-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: #0052D4;
+  color: white;
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: 0.3s ease;
+}
+
+/* Hover effect */
+.edit-floating-btn:hover {
+  transform: scale(1.1);
+}
+
+/* Save button (middle) */
+#saveIcon {
+  background: #28a745;
+  right: 85px;   /* 👈 move left from edit */
+}
+
+/* Cancel button (left side) */
+#cancelIcon {
+  background: #dc3545;
+  right: 145px;  /* 👈 more left */
+}
+
+@keyframes popup {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+  </style>
+</head>
+
+<body>
+<div class="container">
+
+<h2><i class="fas fa-microscope"></i> Lead Frame Lot Inspection Details</h2>
+
+
+
+
+<!-- ================= GENERAL INFO ================= -->
+<h3>General Information</h3>
+<table>
+{% for field in [
+'Id','Description','InspectionDate','Date','PartNo','DocumentNumber','Supplier',
+'InspectedBy','MfgDate','ExpDate','Quantity','DONumber','RevNo',
+'SampleSize','LotNo','CreatedAt'
+] %}
+<tr>
+  <th>{{ field }}</th>
+{% set non_editable = ['Id','CreatedAt'] %}
+
+<td 
+  class="{% if field not in non_editable %}editable{% endif %}"
+  data-field="{{ field }}">
+  {{ item[field] or '' }}
+</td>
+</tr>
+{% endfor %}
+</table>
+
+<!-- ================= STAMPING (FIXED ONLY) ================= -->
+<h3>Stamping Dimensions</h3>
+{% for i in range(1,13) %}
+{% set p = 'Param' ~ i %}
+{% if item[p] %}
+<div class="section">
+<h4>Stamping Param {{ i }}</h4>
+<table>
+<tr><th>Parameter</th><td class="editable" data-field="{{ p }}">
+  {{ item[p] or '' }}
+</td></tr>
+<tr>
+  <th>LSL</th>
+  <td class="editable" data-field="{{ p }}_LSL">
+    {{ item[p~'_LSL'] or '' }}
+  </td>
+</tr>
+<tr>
+  <th>USL</th>
+  <td class="editable" data-field="{{ p }}_USL">
+    {{ item[p~'_USL'] or '' }}
+  </td>
+</tr>
+<tr><th>M1–M5</th>
+<td>
+{{ item[p~'_M1'] or '-' }},
+{{ item[p~'_M2'] or '-' }},
+{{ item[p~'_M3'] or '-' }},
+{{ item[p~'_M4'] or '-' }},
+{{ item[p~'_M5'] or '-' }}
+</td>
+</tr>
+<tr>
+  <th>Remark</th>
+  <td class="editable" data-field="{{ p }}_Remark">
+    {{ item[p~'_Remark'] or '' }}
+  </td>
+</tr>
+</table>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- ================= EXTRA STAMPING (JSON ONLY) ================= -->
+{% if item.ExtraStampingParams %}
+<h3>Extra Stamping Parameters</h3>
+{% for r in item.ExtraStampingParams %}
+<div class="section">
+<table>
+<tr><th>Parameter</th><td class="editable" data-field="extra_stamp_param_{{ loop.index }}">
+  {{ r.param }}
+</td></tr>
+<tr><th>LSL</th><td class="editable" data-field="extra_stamp_lsl_{{ loop.index }}">
+  {{ r.lsl }}
+</td></tr>
+<tr><th>USL</th><td class="editable" data-field="extra_stamp_usl_{{ loop.index }}">
+  {{ r.usl }}
+</td></tr>
+<tr><th>M1–M5</th>
+<td>{{ r.m1 }}, {{ r.m2 }}, {{ r.m3 }}, {{ r.m4 }}, {{ r.m5 }}</td>
+</tr>
+<tr><th>Remark</th><td class="editable" data-field="extra_stamp_remark_{{ loop.index }}">
+  {{ r.remark }}
+</td></tr>
+</table>
+</div>
+{% endfor %}
+{% endif %}
+
+<!-- ================= VISUAL (FIXED ONLY) ================= -->
+<h3>Visual Inspection</h3>
+{% for i in range(1,5) %}
+{% if item['VisualParam'~i] %}
+<div class="section">
+<h4>Visual Parameter {{ i }}</h4>
+<table>
+<tr>
+  <th>Parameter</th>
+  <td class="editable" data-field="VisualParam{{ i }}">
+    {{ item['VisualParam'~i] }}
+  </td>
+</tr>
+<tr>
+  <th>Spec</th>
+  <td class="editable" data-field="VisualSpec{{ i }}">
+    {{ item['VisualSpec'~i] }}
+  </td>
+</tr>
+<tr><th>USL</th><td class="editable" data-field="VisualUSL{{ i }}">
+  {{ item['VisualUSL'~i] }}
+</td></tr>
+<tr><th>M1–M5</th>
+<td>
+{{ item['VisualM1_'~i] }},
+{{ item['VisualM2_'~i] }},
+{{ item['VisualM3_'~i] }},
+{{ item['VisualM4_'~i] }},
+{{ item['VisualM5_'~i] }}
+</td>
+</tr>
+<tr>
+  <th>Remark</th>
+  <td class="editable" data-field="VisualRemark{{ i }}">
+    {{ item['VisualRemark'~i] }}
+  </td>
+</tr>
+</table>
+</div>
+{% endif %}
+{% endfor %}
+
+<!-- ================= EXTRA VISUAL (JSON ONLY) ================= -->
+{% if item.ExtraVisualParams %}
+<h3>Extra Visual Parameters</h3>
+{% for r in item.ExtraVisualParams %}
+<div class="section">
+<table>
+<tr>
+  <th>Parameter</th>
+  <td class="editable" data-field="extra_visual_param_{{ loop.index }}">
+    {{ r.visual_param }}
+  </td>
+</tr>
+
+<tr>
+  <th>Spec</th>
+  <td class="editable" data-field="extra_visual_spec_{{ loop.index }}">
+    {{ r.visual_spec }}
+  </td>
+</tr>
+<tr>
+  <th>USL</th>
+  <td class="editable" data-field="extra_visual_usl_{{ loop.index }}">
+    {{ r.visual_usl }}
+  </td>
+</tr>
+<tr><th>M1–M5</th>
+<td>{{ r.visual_m1 }}, {{ r.visual_m2 }}, {{ r.visual_m3 }}, {{ r.visual_m4 }}, {{ r.visual_m5 }}</td>
+</tr>
+<tr>
+  <th>Remark</th>
+  <td class="editable" data-field="extra_visual_remark_{{ loop.index }}">
+    {{ r.visual_remark }}
+  </td>
+</tr>
+</table>
+
+</div>
+{% endfor %}
+{% endif %}
+
+<div class="back">
+<a href="/leadframeLot_masterlist">
+<i class="fas fa-arrow-left"></i> Back to Masterlist
+</a>
+<!-- ===== EDIT FLOATING ICONS ===== -->
+<button class="edit-floating-btn" id="editIcon" onclick="enableEdit()">
+  <i class="fas fa-edit"></i>
+</button>
+
+<button class="edit-floating-btn" id="saveIcon" onclick="saveChanges()" style="display:none;">
+  <i class="fas fa-circle-check"></i>
+</button>
+
+<button class="edit-floating-btn" id="cancelIcon" onclick="cancelEdit()" style="display:none;">
+  <i class="fas fa-times"></i>
+</button>
+</div>
+
+</div>
+
+<script>
+let originalData = {};
+
+function enableEdit() {
+  document.querySelectorAll('.editable').forEach(td => {
+    const field = td.dataset.field;
+  const value = td.innerText.trim() === '-' ? '' : td.innerText.trim();
+
+    originalData[field] = value;
+    td.classList.add("editing");
+
+    const input = document.createElement("input");
+    input.value = value;
+    input.style.width = "100%";
+    input.style.border = "1px solid #ccc";
+    input.style.padding = "5px";
+    input.style.borderRadius = "4px";
+    input.style.outline = "none";
+
+    td.innerHTML = "";
+    td.appendChild(input);
+  });
+
+  editIcon.style.display = "none";
+  saveIcon.style.display = "inline-block";
+  cancelIcon.style.display = "inline-block";
+}
+
+function cancelEdit() {
+  document.querySelectorAll('.editable').forEach(td => {
+    const field = td.dataset.field;
+    td.innerHTML = originalData[field] || '-';
+    td.classList.remove("editing");
+  });
+
+  editIcon.style.display = "inline-block";
+  saveIcon.style.display = "none";
+  cancelIcon.style.display = "none";
+}
+
+function saveChanges() {
+  let formData = new FormData();
+
+  document.querySelectorAll('.editable').forEach(td => {
+    const field = td.dataset.field;
+    const input = td.querySelector('input');
+    const value = input ? input.value.trim() : td.innerText.trim();
+
+    formData.append(field, value);
+  });
+
+  fetch(`/update-leadframelot/{{ item.Id }}`, {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+.then(res => {
+
+  // Create overlay
+  const overlay = document.createElement("div");
+  overlay.style.position = "fixed";
+  overlay.style.top = "0";
+  overlay.style.left = "0";
+  overlay.style.width = "100%";
+  overlay.style.height = "100%";
+  overlay.style.background = "rgba(0,0,0,0.5)";
+  overlay.style.display = "flex";
+  overlay.style.justifyContent = "center";
+  overlay.style.alignItems = "center";
+  overlay.style.zIndex = "2000";
+
+  // Create modal box
+  const modal = document.createElement("div");
+  modal.style.background = "#fff";
+  modal.style.padding = "30px 40px";
+  modal.style.borderRadius = "12px";
+  modal.style.textAlign = "center";
+  modal.style.boxShadow = "0 5px 20px rgba(0,0,0,0.3)";
+  modal.style.animation = "popup 0.3s ease";
+
+  // Icon
+  const icon = document.createElement("i");
+  icon.className = "fas fa-circle-check";
+  icon.style.fontSize = "50px";
+  icon.style.color = "#28a745";
+  icon.style.marginBottom = "10px";
+
+  // Message
+  const text = document.createElement("p");
+  text.innerText = "Updated Successfully!";
+  text.style.fontSize = "20px";
+  text.style.fontWeight = "bold";
+  text.style.color = "#333";
+  text.style.margin = "10px 0";
+
+  // OK button
+  const btn = document.createElement("button");
+  btn.innerText = "OK";
+  btn.style.marginTop = "15px";
+  btn.style.padding = "10px 20px";
+  btn.style.background = "#0052D4";
+  btn.style.color = "white";
+  btn.style.border = "none";
+  btn.style.borderRadius = "6px";
+  btn.style.cursor = "pointer";
+
+  // Button click → reload
+  btn.onclick = () => {
+    location.reload();
+  };
+
+  // Append elements
+  modal.appendChild(icon);
+  modal.appendChild(text);
+  modal.appendChild(btn);
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+
+});
+}
+</script>
+</body>
+</html>

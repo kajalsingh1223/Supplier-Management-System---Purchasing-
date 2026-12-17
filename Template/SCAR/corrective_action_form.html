@@ -1,0 +1,834 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Corrective Action</title>
+
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .container {
+    background: white;
+    padding: 35px;
+    border-radius: 14px;
+    width: 1100px;
+    box-shadow: 0 6px 20px rgba(0,82,212,0.25);
+  }
+
+  h2 {
+    text-align: center;
+    background: #d9e6fd;
+    padding: 20px;
+    border-left: 6px solid #0052D4;
+    border-radius: 10px;
+    color: #003a80;
+    font-size: 26px;
+    margin-bottom: 30px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+  }
+
+  thead th {
+    background: #0052D4;
+    color: white;
+    padding: 14px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  tbody tr {
+    background: #ffffff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+  }
+
+  tbody td {
+    padding: 14px;
+    border-top: 1px solid #cbd2dc;
+    border-bottom: 1px solid #cbd2dc;
+    text-align: center;
+  }
+
+  input, select {
+    width: 100%;
+    height: 40px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #cbd2dc;
+    font-size: 14px;
+  }
+
+  input[readonly] {
+    background: #f1f5fb;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .submit-btn {
+    background: #0052D4;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .submit-btn:hover {
+    background: #003c8f;
+  }
+
+  hr {
+    margin: 40px 0;
+  }
+
+.approval-card {
+  background:#f9fbff;
+  padding:20px;
+  border-radius:14px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  text-align:center;
+}
+
+.approval-card h3 {
+  margin-bottom:15px;
+}
+
+.sqa { border-top:6px solid #1abc9c; }
+.qa  { border-top:6px solid #3498db; }
+.eng { border-top:6px solid #9b59b6; }
+
+.btn-row {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-bottom:12px;
+}
+
+.approve-btn {
+  background:#28a745;
+  color:white;
+  border:none;
+  padding:8px 16px;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.reject-btn {
+  background:#dc3545;
+  color:white;
+  border:none;
+  padding:8px 16px;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.approve-btn:hover { background:#218838; }
+.reject-btn:hover { background:#c82333; }
+
+.reason {
+  color:#c0392b;
+  font-size:13px;
+  margin-top:5px;
+}
+
+
+.approval-card {
+  position: relative;
+  transition: 0.3s;
+}
+
+.approval-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none; /* block clicks inside */
+  filter: grayscale(100%);
+}
+
+.approval-disabled::after {
+  content: "🔒 Disabled until all CAs are Verified";
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: #dc3545;
+  font-weight: bold;
+}
+.final-approval-btn:disabled {
+  cursor: not-allowed;           /* show not-allowed cursor */
+  opacity: 0.5;                   /* dim the button */
+  position: relative;
+  pointer-events: auto;           /* keep hover effect working */
+  box-shadow: inset 0 0 0 rgba(0,0,0,0); /* reset shadow */
+}
+
+.final-approval-btn:disabled:hover::after {
+  content: "🔒";                  /* lock icon */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  color: #dc3545;                 /* red lock */
+  pointer-events: none;
+}
+
+.final-approval-btn:disabled:hover {
+  transform: translateY(2px);     /* button pressed down effect */
+  transition: transform 0.1s;
+}
+
+
+/* Card Styling */
+.approval-card {
+  background: #f4f6fc;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.approval-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+
+/* Status Labels */
+.status {
+  display: inline-flex;
+  align-items: center;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 6px;
+}
+
+.status.approved {
+  color: #155724;
+  background: #d4edda;
+}
+
+.status.rejected {
+  color: #721c24;
+  background: #f8d7da;
+}
+
+.status.pending {
+  color: #856404;
+  background: #fff3cd;
+}
+
+/* Reason styling */
+.reason {
+  font-size: 13px;
+  margin-top: 8px;
+  color: #555;
+  font-style: italic;
+}
+
+/* Optional: colored borders for each role */
+.sqa-status { border-top: 6px solid #1abc9c; }
+.qa-status  { border-top: 6px solid #3498db; }
+.eng-status { border-top: 6px solid #9b59b6; }
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #0052D4;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0,82,212,0.3);
+}
+
+.back-btn i {
+  font-size: 14px;
+}
+
+.back-btn:hover {
+  background: #00628f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 155, 212, 0.4);
+}
+
+.back-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 8px rgba(0, 134, 212, 0.3);
+}
+
+</style>
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- ================= FORM ================= -->
+  <h2>
+    <i class="fas fa-clipboard-check"></i>
+    Corrective Action
+  </h2>
+
+  <form method="POST" action="/save_corrective_action">
+    <input type="hidden" name="ca_response" value="">
+    <input type="hidden" name="due_date" value="">
+
+    <table>
+      <thead>
+        <tr>
+          <th>SCAR ID</th>
+          <th>CA ID</th>
+          <th>CA Description</th>
+          <th>CA Owner</th>
+          <th>CA Status</th>
+          <th>Verification Status</th>
+          <th>Submit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" name="scar_id" value="{{ scar_id }}" readonly></td>
+         <td>
+<input type="text"
+       id="ca_id"
+       readonly
+       style="background:#f1f5fb;font-weight:bold;">
+
+</td>
+
+          <td><input type="text" name="ca_description" placeholder="Enter corrective action" required></td>
+          <td><input type="text" name="ca_owner" placeholder="Owner name" required></td>
+          <td><select disabled><option>Pending</option></select></td>
+          <td><select disabled><option>Pending</option></select></td>
+          <td><button type="submit" class="submit-btn">Submit</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </form>
+
+  <!-- ================= MASTERLIST ================= -->
+  <hr>
+  <h2>
+    <i class="fas fa-list"></i>
+    Masterlist – SCAR ID {{ scar_id }}
+  </h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>SCAR ID</th>
+        <th>CA ID</th>
+        <th>Description</th>
+        <th>Owner</th>
+        <th>Status</th>
+        <th>Verification</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in corrective_actions %}
+      <tr>
+        <td>{{ row.SCAR_ID }}</td>
+        <td>{{ row.CA_ID }}</td>
+        <td>{{ row.CA_Description }}</td>
+        <td>{{ row.CA_Owner }}</td>
+        <td>{{ row.CA_Status }}</td>
+        <td>{{ row.Verification_Status }}</td>
+        <td>
+         <a href="/scar/ca-details/{{ row.SCAR_ID }}/{{ row.CA_ID }}" class="submit-btn" style="text-decoration:none;">
+
+            <i class="fas fa-eye"></i> View
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+
+
+    </tbody>
+  </table>
+
+  <!-- ================= FINAL APPROVALS ================= -->
+  <hr>
+<h2>
+  <i class="fas fa-user-check"></i>
+  Final Approvals
+</h2>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:25px;">
+  <!-- SQA -->
+  <div class="approval-card sqa">
+    <h3>SQA Approval</h3>
+    <div class="btn-row">
+<button class="approve-btn final-approval-btn"
+        onclick="handleApproval('SQA','Approved')"
+        {% if user_email != sqa_email %}disabled{% endif %}>
+  Approve
+</button>
+
+<button class="reject-btn final-approval-btn"
+        onclick="handleApproval('SQA','Rejected')"
+        {% if user_email != sqa_email %}disabled{% endif %}>
+  Reject
+</button>
+    </div>
+    <p>Status: <b>{{ sqa_status or 'Pending' }}</b></p>
+    {% if sqa_reason %}<p class="reason">Reason: {{ sqa_reason }}</p>{% endif %}
+  </div>
+
+  <!-- QA -->
+  <div class="approval-card qa">
+    <h3>QA Approval</h3>
+    <div class="btn-row">
+<button class="approve-btn final-approval-btn"
+        onclick="handleApproval('QA','Approved')"
+        {% if user_email != qa_email %}disabled{% endif %}>
+  Approve
+</button>
+<button class="reject-btn final-approval-btn"
+        onclick="handleApproval('QA','Rejected')"
+        {% if user_email != qa_email %}disabled{% endif %}>
+  Reject
+</button>
+    </div>
+    <p>Status: <b>{{ qa_status or 'Pending' }}</b></p>
+    {% if qa_reason %}<p class="reason">Reason: {{ qa_reason }}</p>{% endif %}
+  </div>
+
+  <!-- ENG -->
+  <div class="approval-card eng">
+    <h3>ENG Approval</h3>
+    <div class="btn-row">
+<button class="approve-btn final-approval-btn"
+        onclick="handleApproval('ENG','Approved')"
+        {% if user_email != eng_email %}disabled{% endif %}>
+  Approve
+</button>
+<button class="reject-btn final-approval-btn"
+        onclick="handleApproval('ENG','Rejected')"
+        {% if user_email != eng_email %}disabled{% endif %}>
+  Reject
+</button>
+    </div>
+    <p>Status: <b>{{ eng_status or 'Pending' }}</b></p>
+    {% if eng_reason %}<p class="reason">Reason: {{ eng_reason }}</p>{% endif %}
+  </div>
+</div>
+
+ <!-- ================= FINAL APPROVALS status ================= -->
+
+<hr>
+<h2>
+  <i class="fas fa-user-check"></i>
+  Final Approval Status
+</h2>
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+
+  <!-- SQA Card -->
+  <div class="approval-card sqa-status">
+    <h3>SQA</h3>
+    <p>Status: 
+      <span class="status pending">⏳ Pending</span>
+    </p>
+    <p class="reason"></p> <!-- always present for JS to fill -->
+  </div>
+
+  <!-- QA Card -->
+  <div class="approval-card qa-status">
+    <h3>QA</h3>
+    <p>Status: 
+      <span class="status pending">⏳ Pending</span>
+    </p>
+    <p class="reason"></p> <!-- always present for JS to fill -->
+  </div>
+
+  <!-- ENG Card -->
+  <div class="approval-card eng-status">
+    <h3>ENG</h3>
+    <p>Status: 
+      <span class="status pending">⏳ Pending</span>
+    </p>
+    <p class="reason"></p> <!-- always present for JS to fill -->
+  </div>
+
+  
+    <!-- ===== BACK BUTTON ===== -->
+<!-- Back Button -->
+<!-- Back Button -->
+<div style="margin-bottom: 20px;">
+  <a href="/scar/{{ scar_id }}" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Back to SCAR
+  </a>
+</div>
+
+
+</div>
+
+  <!-- ================= SWEETALERT POPUP ================= -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% set category, message = messages[0] %}
+      <script>
+        Swal.fire({
+          icon: "{{ 'success' if category == 'success' else 'error' }}",
+          title: "{{ message }}",
+          timer: 2500,
+          showConfirmButton: false
+        });
+      </script>
+    {% endif %}
+  {% endwith %}
+
+</div>
+
+<script>
+const SCAR_ID = "{{ scar_id }}";
+
+// Approval/Reject handler
+function handleApproval(role, status) {
+  if (status === 'Rejected') {
+    Swal.fire({
+      title: role + ' Rejection Reason',
+      input: 'textarea',
+      inputPlaceholder: 'Enter rejection reason...',
+      inputAttributes: { required: true },
+      showCancelButton: true,
+      confirmButtonColor: '#dc3545',
+      confirmButtonText: 'Reject'
+    }).then((result) => {
+      if (result.isConfirmed && result.value.trim() !== '') {
+        submitApproval(role, status, result.value);
+      } else if (result.isConfirmed) {
+        Swal.fire('Error', 'Reason is required', 'error');
+      }
+    });
+  } else {
+    Swal.fire({
+      title: 'Confirm Approval',
+      text: `Are you sure you want to approve as ${role}?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#28a745',
+      confirmButtonText: 'Approve'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        submitApproval(role, status, '');
+      }
+    });
+  }
+}
+
+function submitApproval(role, status, reason) {
+  fetch('/scar/final-approval', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ scar_id: SCAR_ID, role: role, status: status, reason: reason })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.error) {
+      Swal.fire('Error', data.error, 'error');
+    } else {
+      Swal.fire('Success', data.message, 'success').then(() => location.reload());
+    }
+  });
+}
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  const USER_EMAIL = "{{ user_email }}";
+  const SQA_EMAIL = "{{ sqa_email }}";
+  const QA_EMAIL = "{{ qa_email }}";
+  const ENG_EMAIL = "{{ eng_email }}";
+
+  console.log("👤 Logged In User:", USER_EMAIL);
+  console.log("📌 SQA Email:", SQA_EMAIL);
+  console.log("📌 QA Email:", QA_EMAIL);
+  console.log("📌 ENG Email:", ENG_EMAIL);
+
+  fetch(`/api/is-all-ca-verified/${SCAR_ID}`)
+    .then(res => res.json())
+    .then(data => {
+
+      console.log("🔍 All Verified Response:", data);
+
+      const buttons = document.querySelectorAll(".final-approval-btn");
+
+      if (!data.all_verified) {
+
+        console.log("🔒 Approval buttons disabled → Not all CAs verified");
+
+        buttons.forEach(btn => {
+          btn.disabled = true;
+          btn.style.opacity = "0.5";
+          btn.style.cursor = "not-allowed";
+        });
+
+      } else {
+
+        console.log("✅ All CAs verified → Checking role authorization");
+
+        buttons.forEach(btn => {
+          if (!btn.hasAttribute("disabled")) {
+            console.log("🔓 Button enabled for user:", USER_EMAIL);
+          }
+        });
+
+      }
+    })
+    .catch(err => console.error("❌ Verification API error:", err));
+
+});
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  // 🔹 Fetch next CA ID (already existing)
+  fetch(`/api/get-next-ca-id/${SCAR_ID}`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("ca_id").value = data.next_ca_id;
+    });
+
+  // 🔒 CHECK: Are all CAs verified?
+ fetch(`/api/is-all-ca-verified/${SCAR_ID}`)
+  .then(res => res.json())
+  .then(data => {
+    if (!data.all_verified) {
+      document.querySelectorAll(".final-approval-btn").forEach(btn => {
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        btn.style.cursor = "not-allowed";
+        btn.title = "All corrective actions must be Verified first";
+      });
+    }
+  });
+});
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+  const SCAR_ID = "{{ scar_id }}";
+
+  function updateApprovalUI(role, status, reason) {
+    role = role.toUpperCase(); // SQA / QA / ENG
+    status = status || "Pending";
+    reason = reason || "";
+
+    // 🔹 Update Final Approvals section (buttons area)
+    const roleStatusB = document.querySelector(`.${role.toLowerCase()} p b`);
+    if (roleStatusB) {
+      roleStatusB.textContent = status;
+      roleStatusB.style.transition = "all 0.5s";
+      roleStatusB.style.color = status === "Approved" ? "#155724" :
+                                 status === "Rejected" ? "#721c24" : "#856404";
+    }
+
+    // 🔹 Update Final Approval Status card
+    const card = document.querySelector(`.${role.toLowerCase()}-status`);
+    const statusSpan = card.querySelector("span.status");
+    const reasonEl = card.querySelector(".reason");
+
+    if (statusSpan) {
+      // Add emoji + text
+      let emoji = "⏳";
+      if (status === "Approved") emoji = "✔️";
+      else if (status === "Rejected") emoji = "❌";
+
+      statusSpan.textContent = `${emoji} ${status}`;
+
+      // Remove old classes
+      statusSpan.classList.remove("approved","rejected","pending");
+
+      // Add new class
+      statusSpan.classList.add(status === "Approved" ? "approved" :
+                               status === "Rejected" ? "rejected" : "pending");
+
+      // Animate fade-in
+      statusSpan.style.opacity = 0;
+      setTimeout(() => { statusSpan.style.transition = "opacity 0.5s"; statusSpan.style.opacity = 1; }, 50);
+    }
+
+    if (reasonEl) {
+      reasonEl.textContent = reason ? `Reason: ${reason}` : "";
+      reasonEl.style.opacity = 0;
+      setTimeout(() => { reasonEl.style.transition = "opacity 0.5s"; reasonEl.style.opacity = 1; }, 50);
+    }
+
+    // 🔹 Disable buttons if already approved/rejected
+    const buttons = document.querySelectorAll(`.${role.toLowerCase()} .final-approval-btn`);
+    if (status === "Approved" || status === "Rejected") {
+      buttons.forEach(btn => { 
+        btn.disabled = true;
+        btn.style.opacity = 0.5; 
+        btn.style.cursor = "not-allowed"; 
+      });
+    }
+  }
+
+  // Fetch approvals from API
+  fetch(`/api/scar-approvals/${SCAR_ID}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.approvals && data.approvals.length > 0) {
+        data.approvals.forEach(item => {
+          updateApprovalUI(item.role, item.status, item.reason);
+        });
+      }
+    })
+    .catch(err => console.error("Error fetching SCAR approvals:", err));
+});
+
+
+
+
+</script>
+
+
+
+<!-- <script>
+function handleApproval(role, status) {
+    Swal.fire({
+        title: status === 'Rejected' ? role + ' Rejection Reason' : 'Confirm Approval',
+        input: status === 'Rejected' ? 'textarea' : undefined,
+        inputPlaceholder: 'Enter rejection reason...',
+        showCancelButton: true,
+        confirmButtonColor: status === 'Rejected' ? '#dc3545' : '#28a745',
+        confirmButtonText: status
+    }).then((result) => {
+        if ((status === 'Rejected' && result.isConfirmed && result.value.trim() !== '') || status === 'Approved') {
+            fetch('/scar/final-approval', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scar_id: "{{ scar_id }}", role: role, status: status, reason: result?.value || '' })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) Swal.fire('Error', data.error, 'error');
+                else Swal.fire('Success', data.message, 'success').then(() => location.reload());
+            });
+        } else if (status === 'Rejected' && result.isConfirmed) {
+            Swal.fire('Error', 'Reason is required', 'error');
+        }
+    });
+}
+</script> -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const caOwnerInput = document.querySelector('input[name="ca_owner"]');
+  const caForm = document.querySelector('form[action="/save_corrective_action"]');
+
+  // Create suggestions container inside the same TD (no extra line)
+  const parentTd = caOwnerInput.closest('td');
+  parentTd.style.position = 'relative';
+  let caSuggestionsDiv = document.createElement('div');
+  caSuggestionsDiv.style.position = 'absolute';
+  caSuggestionsDiv.style.top = '100%';
+  caSuggestionsDiv.style.left = '0';
+  caSuggestionsDiv.style.right = '0';
+  caSuggestionsDiv.style.background = '#fff';
+  caSuggestionsDiv.style.border = '1px solid #cbd2dc';
+  caSuggestionsDiv.style.maxHeight = '120px';
+  caSuggestionsDiv.style.overflowY = 'auto';
+  caSuggestionsDiv.style.zIndex = '1000';
+  caSuggestionsDiv.style.fontSize = '13px';
+  caSuggestionsDiv.style.display = 'none';
+  parentTd.appendChild(caSuggestionsDiv);
+
+  // Input event: fetch suggestions
+  caOwnerInput.addEventListener('input', function () {
+    const val = this.value.trim();
+    if (!val) { 
+      caSuggestionsDiv.style.display = 'none'; 
+      return; 
+    }
+    fetch(`/employee_suggestions?q=${encodeURIComponent(val)}`)
+      .then(res => res.json())
+      .then(data => {
+        caSuggestionsDiv.innerHTML = '';
+        if (data.length === 0) { caSuggestionsDiv.style.display = 'none'; return; }
+        data.forEach(name => {
+          const div = document.createElement('div');
+          div.textContent = name;
+          div.style.padding = '4px 6px';
+          div.style.cursor = 'pointer';
+          div.addEventListener('click', () => {
+            caOwnerInput.value = name;
+            caSuggestionsDiv.style.display = 'none';
+          });
+          caSuggestionsDiv.appendChild(div);
+        });
+        caSuggestionsDiv.style.display = 'block';
+      });
+  });
+
+  // Click outside: hide suggestions
+  document.addEventListener('click', e => {
+    if (!caOwnerInput.contains(e.target) && !caSuggestionsDiv.contains(e.target)) {
+      caSuggestionsDiv.style.display = 'none';
+    }
+  });
+
+  // Submit validation
+  caForm.addEventListener('submit', async function (e) {
+    e.preventDefault(); // stop default submit
+
+    const enteredName = caOwnerInput.value.trim();
+    if (!enteredName) {
+      alert('❌ CA Owner is required.');
+      caOwnerInput.focus();
+      return;
+    }
+
+    try {
+      const res = await fetch(`/validate_employee_name?name=${encodeURIComponent(enteredName)}`);
+      const data = await res.json();
+
+      if (!data.valid) {
+        alert('❌ Please enter a valid CA Owner.');
+        caOwnerInput.focus();
+        return; // stop submission
+      }
+
+      // Only submit if valid
+      caForm.submit(); 
+    } catch (err) {
+      alert('❌ Could not validate CA Owner. Try again.');
+      console.error(err);
+    }
+  });
+});
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IT Asset Requisition Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 60%;
+      background-color: white;
+      padding: 20px;
+      border: 3px solid #0052D4;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px #bbb;
+    }
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    .item-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 2px solid #0052D4;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+    }
+    textarea {
+      resize: none;
+    }
+    .hidden {
+      display: none;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 16px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #003C8F;
+    }
+    .back-btn {
+      background-color: #757575;
+    }
+    .back-btn:hover {
+      background-color: #555;
+    }
+    #otherControls button {
+      width: auto;
+    }
+
+    .swal2-popup {
+        font-size: 14px !important;
+        border-radius: 10px !important;
+    }
+
+    .swal2-title {
+        font-size: 18px !important;
+    }
+
+    .swal2-html-container {
+        font-size: 14px !important;
+    }
+
+    .swal2-confirm,
+    .swal2-cancel {
+        font-size: 13px !important;
+        padding: 8px 16px !important;
+    }
+
+  </style>
+</head>
+<body onload="autoFillDocDetails()">
+  <div class="container">
+    <div class="header">IT ASSET REQUISITION FORM</div>
+    <table>
+      <tr>
+        <td><strong>Employee Name:</strong>
+  <input
+    type="text"
+    id="employeeName"
+    value="{{ asset.employee_name if edit_mode else name }}"
+    disabled>
+  <input type="hidden" id="edit_mode" value="{{ 'true' if edit_mode else 'false' }}">
+  <input type="hidden" id="existing_doc_no" value="{{ asset.doc_no if edit_mode else '' }}">
+  <input type="hidden" id="existing_items"
+    value='{{ asset.selected_items if asset and asset.selected_items else "[]" }}'>
+   
+    
+</td>
+<td><strong>Department:</strong> 
+  <select id="department" disabled>
+    <option value="">Select</option>
+    <option value="IT" {% if department == "IT" %}selected{% endif %}>IT</option>
+    <option value="Quality" {% if department == "Quality" %}selected{% endif %}>Quality</option>
+    <option value="EOL" {% if department == "EOL" %}selected{% endif %}>EOL</option>
+    <option value="FOL" {% if department == "FOL" %}selected{% endif %}>FOL</option>
+    <option value="Finance" {% if department == "Finance" %}selected{% endif %}>Finance</option>
+    <option value="Plating" {% if department == "Plating" %}selected{% endif %}>Plating</option>
+    <option value="Human Resource/Administration" {% if department == "Human Resource/Administration" %}selected{% endif %}>Human Resource/Administration</option>
+    <option value="Logistics/Maintenance" {% if department == "Logistics/Maintenance" %}selected{% endif %}>Logistics/Maintenance</option>
+    <option value="Procurement" {% if department == "Procurement" %}selected{% endif %}>Procurement</option>
+  </select>
+</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Requested Date:</strong>
+          <input
+              type="date"
+              id="requestedDate"
+              value="{{ asset.requested_date if edit_mode else '' }}"
+              disabled>
+        </td>
+        <td><strong>Required Date:</strong><input
+          type="date"
+          id="approvedDate"
+          value="{{ asset.approved_date if edit_mode else '' }}" required></td>
+      </tr>
+     <tr>
+      <td>
+        <strong>PR ID:</strong>
+        <input
+            type="text"
+            id="docNo"
+            value="{{ asset.doc_no if edit_mode else '' }}"
+            readonly>
+    </td>
+
+    <td>
+        <strong>IT Required ID:</strong>
+        <input
+            type="text"
+            id="revNo"
+            value="{{ asset.rev_no if edit_mode else '' }}"
+            readonly>
+    </td>
+</tr>
+
+    </table>
+
+    <h3>Select Items</h3>
+    <div class="item-list" id="itemList"></div>
+
+    <table id="itemsTable">
+      <tr>
+        <th>Item Name</th>
+        <th>Quantity</th>
+        <th>Description</th>
+      </tr>
+    </table>
+
+    <div id="otherControls" class="hidden">
+      <button onclick="addOtherRow()">Add Row</button>
+    </div>
+
+    <h3>Approvals</h3>
+    <table>
+      <tr>
+        <th>Approval</th>
+        <th>Name & Signature</th>
+      </tr>
+        <tr><td>Requested By</td><td><input
+      type="text"
+      id="approverRequestedBy"
+      value="{{ asset.approver_requested_by if edit_mode else name }}"
+      disabled></td></tr>
+      <tr><td>Hod Approval</td><td><input type="text" id="approverHod" value="{{manager}}" readonly></td></tr>
+      <tr><td>IT Manager's Approval</td><td><input type="text" id="approverITManager" value="Mohan Raja Gopal" readonly></td></tr>
+    </table>
+
+    <div class="buttons">
+      <button type="button" class="back-btn" onclick="goBack()">Back</button>
+      <button type="submit" id="submitBtn">Submit</button>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+  const items = [
+    "Laptop", "Desktop", "Monitor", "Keyboard", "Mouse",
+    "Laptop Charger", "Mouse Pad", "HDMI/VGA Cable", "WiFi Card",
+    "Laptop Bag", "Screen", "Hard Disk", "Mobile", "Others"
+  ];
+
+  async function autoFillDocDetails() {
+
+    const editMode =
+        document.getElementById("edit_mode")?.value === "true";
+
+    // ✅ For Edit Mode, don't generate new IDs or dates
+    if (editMode) {
+        return;
+    }
+
+    try {
+      const res = await fetch("/api/get-next-pr-id");
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById("docNo").value = data.next_pr_id;
+        document.getElementById("revNo").value = data.next_it_id;
+      } else {
+        alert("Error fetching PR ID: " + data.error);
+      }
+
+      // Auto-fill today's date
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById("requestedDate").value = today;
+
+    } catch (err) {
+      console.error("Error fetching PR ID:", err);
+      alert("❌ Could not fetch PR ID");
+    }
+  }
+  function toggleDetails(checkbox, id) {
+    let details = document.getElementById(id);
+    if (checkbox.checked) {
+      details.classList.remove("hidden");
+      if (id === "others") {
+        document.getElementById("otherControls").classList.remove("hidden");
+      }
+    } else {
+      details.classList.add("hidden");
+      if (id === "others") {
+        document.getElementById("otherControls").classList.add("hidden");
+      }
+    }
+  }
+
+  function addOtherRow() {
+    let table = document.getElementById("itemsTable");
+    let row = table.insertRow(-1);
+    row.innerHTML = `
+      <td><input type='text' placeholder='Specify item'></td>
+      <td><input type='number' min='1'></td>
+      <td><textarea></textarea></td>
+      <td><button onclick='deleteRow(this)'>Delete</button></td>
+    `;
+  }
+
+    function deleteRow(button) {
+    Swal.fire({
+      title: "Delete Item?",
+      text: "Are you sure you want to delete this item?",
+      icon: "warning",
+      width: "330px",          // Smaller popup
+      padding: "1rem",         // Less padding
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes, Delete",
+      cancelButtonText: "Cancel",
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const row = button.closest("tr");
+        row.remove();
+
+        Swal.fire({
+          icon: "success",
+          title: "Deleted!",
+          text: "The item has been removed.",
+          width: "320px",
+          padding: "1rem",
+          timer: 1200,
+          showConfirmButton: false
+        });
+      }
+    });
+  }
+
+  function goBack() {
+    window.history.back();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const itemList = document.getElementById("itemList");
+    const table = document.getElementById("itemsTable");
+
+    const editMode =
+        document.getElementById("edit_mode")?.value === "true";
+
+    const existingItems = JSON.parse(
+        document.getElementById("existing_items")?.value || "[]"
+    );
+
+    console.log(existingItems);
+
+    
+
+    items.forEach(item => {
+      const id = item.replace(/\s+/g, '_').toLowerCase();
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "item";
+      itemDiv.innerHTML = `<input type="checkbox" onclick='toggleDetails(this, "${id}")'> ${item}`;
+      itemList.appendChild(itemDiv);
+
+      const row = table.insertRow(-1);
+      row.id = id;
+      row.className = "hidden";
+      row.innerHTML = `
+        <td>${item === "Others" ? "<input type='text' placeholder='Specify item'>" : item}</td>
+        <td><input type='number' min='1'></td>
+        <td><textarea></textarea></td>
+      `;
+          if (editMode) {
+
+        const existingItem = existingItems.find(
+            x => x.item_name === item
+        );
+
+        if (existingItem) {
+
+            row.classList.remove("hidden");
+
+            const checkbox =
+                itemDiv.querySelector("input[type='checkbox']");
+            checkbox.checked = true;
+
+            row.querySelector("input[type='number']").value =
+                existingItem.quantity || "";
+
+            row.querySelector("textarea").value =
+                existingItem.description || "";
+        }
+    }
+    });
+
+const submitBtn = document.getElementById("submitBtn");
+submitBtn.addEventListener("click", async (e) => {
+  e.preventDefault();
+
+  const employee_name = document.getElementById("employeeName").value;
+  const department = document.getElementById("department").value;
+  const requested_date = document.getElementById("requestedDate").value;
+  const approved_date = document.getElementById("approvedDate").value;
+  if (!approved_date) {
+    alert("Please select the Required Date.");
+    document.getElementById("approvedDate").focus();
+    return;
+}
+  const doc_no = document.getElementById("docNo").value;    // PR ID
+  const rev_no = document.getElementById("revNo").value;    // IT Required ID
+  const approver_requested_by = document.getElementById("approverRequestedBy").value;
+  const approver_hod = document.getElementById("approverHod").value;
+  const approver_it_manager = document.getElementById("approverITManager").value;
+
+  const selected_items = [];
+  const rows = document.querySelectorAll("#itemsTable tr");
+
+  rows.forEach(row => {
+    if (!row.classList.contains("hidden")) {
+      const cells = row.querySelectorAll("td");
+      const item_name = cells[0]?.querySelector("input")?.value || cells[0]?.textContent.trim();
+      const quantity = cells[1]?.querySelector("input")?.value;
+      const description = cells[2]?.querySelector("textarea")?.value;
+      if (item_name && quantity) {
+        selected_items.push({ item_name, quantity, description });
+      }
+    }
+  });
+// ✅ Check if at least one item is selected
+if (selected_items.length === 0) {
+  alert("❌ Please select and fill at least one item before submitting.");
+  return;
+}
+  const payload = {
+    employee_name,
+    department,
+    requested_date,
+    approved_date,
+    doc_no,
+    rev_no,
+    selected_items,
+    other_items: "",
+    approver_requested_by,
+    approver_hod,
+    approver_it_manager
+  };
+   
+    const apiUrl = editMode
+      ? "/api/update-itasset"
+      : "/api/submit-itasset";
+  try {
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+   const result = await response.json();
+
+if (!response.ok) {
+  alert(result.message || result.error);
+  return;
+}
+
+alert(result.message || "✅ Form submitted successfully!");
+
+if (!editMode) {
+
+    let prIdCounter =
+        localStorage.getItem("prIdCounter") || 1;
+
+    let itIdCounter =
+        localStorage.getItem("itIdCounter") || 1;
+
+    localStorage.setItem(
+        "prIdCounter",
+        parseInt(prIdCounter) + 1
+    );
+
+    localStorage.setItem(
+        "itIdCounter",
+        parseInt(itIdCounter) + 1
+    );
+}
+location.reload();
+  } catch (err) {
+    console.error("Submit error:", err);
+    alert("Something went wrong!");
+  }
+});
+
+  });
+  </script>
+  
+</body>
+</html>

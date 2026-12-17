@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Incoming Quality Assurance</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .dashboard-container {
+      width: 90%;
+      max-width: 1100px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .back-button {
+      background-color: white;
+      color: #0052D4;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-right: 15px;
+      transition: background 0.3s, transform 0.2s;
+      transform: translateY(-6px);
+    }
+
+    .back-button:hover {
+      background-color: #f0f0f0;
+      transform: translateY(-6px) scale(1.05);
+    }
+
+    .back-button i {
+      font-size: 16px;
+    }
+
+    .welcome-banner {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      flex: 1;
+    }
+
+    .welcome-banner h1 {
+      font-size: 26px;
+      color: white;
+    }
+
+    .tile-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .tile {
+      background-color: #ffffff;
+      color: #0052D4;
+      width: 160px;
+      height: 160px;
+      margin: 10px;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .tile:hover {
+      transform: scale(1.05);
+      background-color: #e3ecff;
+    }
+
+    .tile i {
+      font-size: 32px;
+      color: #4364F7;
+      margin-bottom: 10px;
+    }
+
+    .tile span {
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <div class="header-row">
+      <div class="back-button"  onclick="window.location.href='/dashboard'"></button>
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="welcome-banner">
+        <h1>Incoming Quality Assurance</h1>
+      </div>
+    </div>
+
+    <div class="tile-container">
+      <div class="tile" onclick="window.location.href='/leadframe_lot'">
+        <i class="fas fa-file-import"></i>
+        <span>New Leadframe Lot</span>
+      </div>
+      <div class="tile" onclick="window.location.href='/Epoxy_iqa_COC'">
+        <i class="fas fa-flask"></i>
+        <span>New Epoxy Lot</span>
+      </div>
+      <div class="tile" onclick="window.location.href='/moldcompound_iqa_COC'">
+        <i class="fas fa-cubes"></i>
+        <span>New Mold Compound Lot</span>
+      </div>
+      <div class="tile" onclick="window.location.href='/newwire_iqa_COC'">
+        <i class="fas fa-plug"></i>
+        <span>New Wire Lot</span>
+      </div>
+      <div class="tile" onclick="window.location.href='/leadframe_fai'">
+        <i class="fas fa-clipboard-check"></i>
+        <span>Leadframe FAI Inspection</span>
+      </div>
+      <div class="tile"onclick="window.location.href='/leadframeLot_masterlist'">
+        <i class="fas fa-microchip"></i>
+        <span>Leadframe IQA Masterlist</span>
+      </div>
+      <div class="tile"onclick="window.location.href='/Epoxy-Iqa-masterlist'">
+        <i class="fas fa-vial"></i>
+        <span>Epoxy IQA Masterlist</span>
+      </div>
+      <div class="tile"onclick="window.location.href='/Moldcompound-Iqa-masterlist'">
+        <i class="fas fa-cubes"></i>
+        <span>Mold Compound IQA Masterlist</span>
+      </div>
+      <div class="tile"onclick="window.location.href='/Newwire-Iqa-masterlist'">
+        <i class="fas fa-bolt"></i>
+        <span>Wire IQA Masterlist</span>
+      </div>
+      <div class="tile"onclick="window.location.href='/leadframeFai_masterlist'">
+        <i class="fas fa-list-alt"></i>
+        <span>Leadframe FAI Masterlist</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

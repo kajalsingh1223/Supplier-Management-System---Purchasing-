@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lead Frame Inspection Masterlist</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #6FB1FC);
+      padding: 40px;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 1200px;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+
+    h2 i {
+      margin-right: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px 15px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:hover {
+      background-color: #eef5ff;
+      cursor: pointer;
+    }
+
+    .actions {
+      text-align: center;
+    }
+
+    .actions a {
+      color: #0052D4;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .actions a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      table, thead, tbody, th, td, tr {
+        display: block;
+      }
+
+      thead tr {
+        display: none;
+      }
+
+      tr {
+        margin-bottom: 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      td {
+        padding: 10px;
+        border: none;
+        border-bottom: 1px solid #ddd;
+        position: relative;
+        background-color: white;
+      }
+
+      td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        display: block;
+        margin-bottom: 5px;
+        color: #0052D4;
+      }
+
+      .actions {
+        text-align: left;
+      }
+    }
+
+    .back-button {
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      background-color: #0052D4;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      z-index: 999;
+    }
+
+    .back-button:hover {
+      background-color: #003ca6;
+    }
+
+
+    /* top bar */
+.top-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+/* search box */
+.search-box {
+  position: relative;
+}
+
+.search-box i {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #0052D4;
+  font-size: 13px;
+}
+
+.search-box input {
+  width: 280px;
+  padding: 8px 10px 8px 32px;
+  border-radius: 8px;
+  border: 1.5px solid #0052D4;   /* theme border */
+  font-size: 13px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.search-box input:focus {
+  border-color: #003ca6;
+  box-shadow: 0 0 8px rgba(0,82,212,0.3);
+}
+
+/* highlight */
+.highlight {
+  background: linear-gradient(90deg, #fff3cd, #ffe69c);
+  color: #856404;
+  font-weight: bold;
+  border-radius: 4px;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+   <div class="back-button" onclick="window.location.href='/incomingqualitydashboard'">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <h2><i class="fas fa-table-list"></i> Lead Frame Fai Inspection Masterlist</h2>
+
+    <div class="top-bar">
+
+  <!-- LEFT: Search -->
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="Search Part No, Supplier, Lot No..."
+      onkeyup="filterTable()"
+    >
+  </div>
+
+</div>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Part No</th>
+          <th>Document No</th>
+          <th>Supplier</th>
+          <th>Lot No</th>
+          <th>Sample Size</th>
+          <th>Inspected By</th>
+          <th>Inspection Date</th>
+          <th class="actions">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in inspections %}
+        <tr onclick="window.location.href='/leadframeFai-details/{{ item.Id }}'">
+          <td data-label="ID">{{ item.Id }}</td>
+          <td data-label="Part No">{{ item.PartNo }}</td>
+          <td data-label="Document No">{{ item.DocumentNumber }}</td>
+          <td data-label="Supplier">{{ item.Supplier }}</td>
+          <td data-label="Lot No">{{ item.LotNo }}</td>
+          <td data-label="Sample Size">{{ item.SampleSize }}</td>
+          <td data-label="Inspected By">{{ item.InspectedBy }}</td>
+          <td data-label="Inspection Date">{{ item.InspectionDate }}</td>
+          <td class="actions" data-label="Action">
+           <a href="/leadframeFai-details/{{ item.Id }}" onclick="event.stopPropagation();">
+
+              <i class="fas fa-eye"></i> View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <script>
+function filterTable() {
+  let input = document.getElementById("searchInput").value.toLowerCase();
+  let rows = document.querySelectorAll("tbody tr");
+
+  rows.forEach(row => {
+    let cells = row.querySelectorAll("td");
+    let found = false;
+
+    cells.forEach(cell => {
+      cell.classList.remove("highlight");
+
+      if (cell.innerText.toLowerCase().includes(input) && input !== "") {
+        found = true;
+        cell.classList.add("highlight");
+      }
+    });
+
+    row.style.display = (found || input === "") ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>

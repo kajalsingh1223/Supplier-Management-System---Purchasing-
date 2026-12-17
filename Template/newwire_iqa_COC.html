@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IQA COC Inspection Checklist</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      padding: 20px;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .table-container {
+      background-color: white;
+      padding: 25px;
+      border-radius: 10px;
+      border: 3px solid #0052D4;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 1100px;
+    }
+
+    .header-title {
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      border-radius: 5px;
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+
+    th, td {
+      border: 1px solid #333;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: #e0e0e0;
+    }
+
+    select, input {
+      padding: 8px;
+      font-size: 14px;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .buttons button {
+      padding: 10px 20px;
+      font-size: 16px;
+      color: white;
+      background-color: #0052D4;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .buttons button:hover {
+      background-color: #003C8F;
+    }
+
+    .buttons .back {
+      background-color: #757575;
+    }
+
+    .buttons .back:hover {
+      background-color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="table-container">
+    <div class="header-title">IQA COC Inspection Checklist</div>
+    <form id="inspection-form">
+      <table id="inspection-table">
+        <thead>
+          <tr>
+            <th>Lot Number</th>
+            <th>Qty</th>
+            <th>Part Number</th>
+            <th>Material Type<br>(LF/Epoxy/Wire/Compound)</th>
+            <th>Supplier</th>
+            <th>Date Inspected</th>
+            <th>IQA Inspector</th>
+            <th>COC Inspection Results</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" name="lot_number[]" required/></td>
+            <td><input type="text" name="qty[]" /></td>
+            <td><input type="text" name="part_number[]" /></td>
+            <td><input type="text" name="material_type[]" value="NewWire" readonly/></td>
+            
+            <td><input type="text" name="supplier[]" /></td>
+            <td><input type="date" name="date_inspected[]" /></td>
+            <td><input type="text" name="inspector[]" /></td>
+            <td><input type="text" name="results[]" /></td>
+            <td><button type="button" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="buttons">
+        <button type="button" class="back" onclick="window.location.href='/incomingqualitydashboard'">Back</button>
+        <button type="button" onclick="addRow()">➕ Add Row</button>
+        <button type="submit">Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function addRow() {
+      const table = document.getElementById('inspection-table').getElementsByTagName('tbody')[0];
+      const newRow = table.rows[0].cloneNode(true);
+        newRow.querySelectorAll('input, select').forEach(el => {
+    if (el.name === 'material_type[]') {
+        el.value = 'NewWire';
+        el.setAttribute('readonly', true);
+    } else {
+        el.value = '';
+    }
+    });
+
+      table.appendChild(newRow);
+    }
+
+    function deleteRow(btn) {
+      const row = btn.parentElement.parentElement;
+      const table = document.getElementById('inspection-table').getElementsByTagName('tbody')[0];
+      if (table.rows.length > 1) table.removeChild(row);
+    }
+
+    document.getElementById('inspection-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('✅ Form submitted successfully!');
+      // You can add your AJAX request or form processing logic here
+    });
+
+
+  document.getElementById('inspection-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const form = document.getElementById('inspection-form');
+    const formData = new FormData(form);
+
+    const response = await fetch('/submit-newwire-iqa-coc', {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+      alert(result.message || '✅ Form submitted successfully!');
+      form.reset();
+    } else {
+      alert('❌ Error: ' + result.error);
+    }
+  });
+
+  </script>
+</body>
+</html>

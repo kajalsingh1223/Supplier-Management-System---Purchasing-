@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lead Frame Inspection - Full Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 82, 212, 0.2);
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    h2 {
+      color: #003a80;
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 18px;
+      font-size: 32px;
+      background: #d9e6fd;
+      border-left: 6px solid #0052D4;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 i {
+      margin-right: 12px;
+      color: #0052D4;
+    }
+
+    h3 {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      margin-top: 30px;
+      border-radius: 6px;
+      font-size: 20px;
+      border-left: 6px solid #003d99;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    h4 {
+      background-color: #d9e6fd;
+      padding: 8px 14px;
+      border-left: 5px solid #0052D4;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      font-size: 16px;
+      color: #003a80;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background-color: #fdfdfd;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid #cbd2dc;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      width: 30%;
+      background: #f1f5fb;
+      color: #222;
+    }
+
+    .section {
+      margin-top: 15px;
+    }
+
+    .back {
+      margin-top: 50px;
+      text-align: center;
+    }
+
+    .back a {
+      text-decoration: none;
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .back a:hover {
+      background-color: #003C8F;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h2><i class="fas fa-microscope"></i> Lead Frame Fai Inspection Details</h2>
+
+    <!-- Basic Info -->
+    <h3><i class="fas fa-info-circle"></i> General Information</h3>
+    <table>
+      {% for field in [
+        'Id','Description','InspectionDate','Date','PartNo','DocumentNumber','Supplier','InspectedBy',
+        'MfgDate','ExpDate','Quantity','DONumber','RevNo','SampleSize','LotNo','CreatedAt'
+      ] %}
+      <tr>
+        <th>{{ field }}</th>
+        <td>{{ item[field] if item[field] else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <!-- Stamping Dimensions -->
+    <h3><i class="fas fa-ruler-combined"></i> Stamping Dimensions</h3>
+    {% for i in range(1, 10) %}
+      {% set base = 'Param' ~ i %}
+      <div class="section">
+        <h4>Stamping {{ base }}</h4>
+        <table>
+          <tr><th>Parameter</th><td>{{ item[base] or '-' }}</td></tr>
+          <tr><th>LSL</th><td>{{ item[base ~ '_LSL'] or '-' }}</td></tr>
+          <tr><th>USL</th><td>{{ item[base ~ '_USL'] or '-' }}</td></tr>
+          <tr>
+            <th>Measurements (M1–M5)</th>
+            <td>
+              {{ item[base ~ '_M1'] or '-' }},
+              {{ item[base ~ '_M2'] or '-' }},
+              {{ item[base ~ '_M3'] or '-' }},
+              {{ item[base ~ '_M4'] or '-' }},
+              {{ item[base ~ '_M5'] or '-' }}
+            </td>
+          </tr>
+          <tr><th>Remark</th><td>{{ item[base ~ '_Remark'] or '-' }}</td></tr>
+        </table>
+      </div>
+    {% endfor %}
+
+    <!-- Visual Inspection -->
+    <h3><i class="fas fa-eye"></i> Visual Inspection</h3>
+    {% for i in range(1, 5) %}
+      {% set base = 'VisualParam' ~ i %}
+      <div class="section">
+        <h4>Visual Parameter {{ base[-1] }}</h4>
+        <table>
+          <tr><th>Parameter</th><td>{{ item[base] or '-' }}</td></tr>
+          <tr><th>Spec</th><td>{{ item['VisualSpec' ~ i] or '-' }}</td></tr>
+          <tr><th>USL</th><td>{{ item['VisualUSL' ~ i] or '-' }}</td></tr>
+          <tr>
+            <th>Measurements (M1–M5)</th>
+            <td>
+              {{ item['VisualM1_' ~ i] or '-' }},
+              {{ item['VisualM2_' ~ i] or '-' }},
+              {{ item['VisualM3_' ~ i] or '-' }},
+              {{ item['VisualM4_' ~ i] or '-' }},
+              {{ item['VisualM5_' ~ i] or '-' }}
+            </td>
+          </tr>
+          <tr><th>Remark</th><td>{{ item['VisualRemark' ~ i] or '-' }}</td></tr>
+        </table>
+      </div>
+    {% endfor %}
+
+    <!-- Back to masterlist -->
+    <div class="back">
+      <a href="/leadframeFai_masterlist"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+    </div>
+  </div>
+</body>
+</html>

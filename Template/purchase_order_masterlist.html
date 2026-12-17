@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Purchase Order Masterlist</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .back-button {
+      position: fixed;
+      top: 25px;
+      left: 25px;
+      width: 36px;
+      height: 36px;
+      background-color: white;
+      color: #0052D4;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      transition: background 0.3s, transform 0.2s;
+      z-index: 999;
+    }
+
+    .back-button:hover {
+      background-color: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    .icon-box {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 25px;
+    }
+
+    .icon-box i {
+      margin-right: 10px;
+      font-size: 22px;
+    }
+
+    .search-bar {
+      margin-bottom: 10px;
+      padding: 10px;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .reset-btn {
+      margin-bottom: 20px;
+      padding: 8px 14px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 14px;
+    }
+
+    th {
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      color: white;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    tr:hover {
+      background-color: #f5faff;
+    }
+
+    .view-btn {
+      color: #0052D4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .view-btn:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="back-button" onclick="window.location.href='/Dashboard'">
+    <i class="fas fa-arrow-left"></i>
+  </div>
+
+  <div class="container">
+    <div class="icon-box">
+      <i class="fas fa-file-invoice"></i> Purchase Order Masterlist
+    </div>
+
+    <input type="text" id="search-bar" class="search-bar" placeholder="Search Purchase Order..." onkeyup="filterTable()" />
+    <button class="reset-btn" onclick="document.getElementById('search-bar').value=''; filterTable();">Reset</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Document No</th>
+          <th>PO Number</th>
+          <th>Quotation No</th>
+          <th>Date Created</th>
+          <th>Vendor</th>
+          <th>Total</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody id="po-table-body">
+        {% for po in purchase_orders %}
+        <tr>
+          <td>{{ po.DocumentNo }}</td>
+          <td>{{ po.PoNumber }}</td>
+          <td>{{ po.QuotationNo }}</td>
+          <td>{{ po.DateCreated }}</td>
+          <td>{{ po.Vendor }}</td>
+          <td>{{ po.Currency }} {{ po.Total }}</td>
+          <td><a class="view-btn" href="{{ url_for('view_purchase_order', po_id=po.Id) }}" target="_blank">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    function filterTable() {
+      const input = document.getElementById("search-bar").value.toLowerCase();
+      const rows = document.querySelectorAll("#po-table-body tr");
+
+      rows.forEach(row => {
+        let match = false;
+        row.querySelectorAll("td").forEach(cell => {
+          const text = cell.textContent.toLowerCase();
+          if (text.includes(input) && input !== "") {
+            match = true;
+          }
+        });
+        row.style.display = match || input === "" ? "" : "none";
+      });
+    }
+  </script>
+</body>
+</html>

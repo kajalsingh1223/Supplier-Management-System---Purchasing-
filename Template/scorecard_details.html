@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Supplier Scorecard Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 82, 212, 0.2);
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    h2 {
+      color: #003a80;
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 18px;
+      font-size: 32px;
+      background: #d9e6fd;
+      border-left: 6px solid #0052D4;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 i {
+      margin-right: 12px;
+      color: #0052D4;
+    }
+
+    .info p {
+      font-size: 16px;
+      margin: 5px 0;
+    }
+
+    .section-title {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      margin-top: 30px;
+      border-radius: 6px;
+      font-size: 20px;
+      border-left: 6px solid #003d99;
+      text-align: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #cbd2dc;
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .desc-row td {
+      font-style: italic;
+      font-size: 13px;
+      background: #f1f6ff;
+      border-top: none;
+    }
+
+    .total-score {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: right;
+      color: #0052D4;
+    }
+
+    .back {
+      margin-top: 40px;
+      text-align: center;
+    }
+
+    .back a {
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .back a:hover {
+      background-color: #003C8F;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2><i class="fas fa-star-half-alt"></i> Supplier Scorecard Full Details</h2>
+
+    <div class="info">
+      <p><strong>Supplier:</strong> {{ data.SupplierName }}</p>
+      <p><strong>Material Category:</strong> {{ data.MaterialCategory }}</p>
+      <p><strong>Document No:</strong> {{ data.DocumentNo }}</p>
+      <p><strong>Rating Period:</strong> {{ data.RatingPeriod }}</p>
+      <p><strong>Submitted At:</strong> {{ data.SubmittedAt }}</p>
+    </div>
+
+    <h3 class="section-title"><i class="fas fa-chart-bar"></i> Score Breakdown</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Criteria</th>
+          <th>Weight (%)</th>
+          <th>Score (1–10)</th>
+          <th>Weighted Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in data.Criteria %}
+      {% set weighted = (c.weight | float * c.score | float) / 100 if c.weight and c.score else 0 %}
+
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.weight }}</td>
+          <td>{{ c.score }}</td>
+         <td>{{ '%.2f' % weighted if c.weight and c.score else '-' }}</td>
+
+        </tr>
+        {% if c.description %}
+        <tr class="desc-row">
+          <td colspan="4">{{ c.description }}</td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="total-score">
+      Total Score: {{ '%.2f' % data.TotalScore }}
+    </div>
+
+    <div class="back">
+      <a href="/get-scorecard-masterlist"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+    </div>
+  </div>
+</body>
+</html>

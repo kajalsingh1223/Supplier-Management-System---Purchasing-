@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Corrective Action Report</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#eef3f9;
+    padding:18px;
+    color:#1e293b;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+/* ================= HEADER ================= */
+
+.top-header{
+    background:linear-gradient(135deg,#0052D4,#3B82F6);
+    border-radius:18px;
+    padding:18px 24px;
+    margin-bottom:22px;
+    position:relative;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.back-btn{
+    position:absolute;
+    left:22px;
+
+    width:40px;
+    height:40px;
+
+    border:none;
+    border-radius:12px;
+
+    background:rgba(255,255,255,0.16);
+
+    color:#fff;
+    cursor:pointer;
+
+    font-size:14px;
+
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.24);
+    transform:translateY(-2px);
+}
+
+.header-content{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-align:center;
+}
+
+.header-icon{
+    width:50px;
+    height:50px;
+    border-radius:14px;
+
+    background:rgba(255,255,255,0.16);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    color:#fff;
+    font-size:20px;
+}
+
+.header-text h1{
+    color:#fff;
+    font-size:24px;
+    margin-bottom:4px;
+}
+
+.header-text p{
+    color:#dbeafe;
+    font-size:12px;
+}
+
+/* ================= REPORT CARD ================= */
+
+.report-card{
+    background:#fff;
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 4px 14px rgba(15,23,42,0.06);
+}
+
+/* ================= GRID ================= */
+
+.details-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+
+.detail-box{
+    background:#f8fbff;
+    border:1px solid #edf2f7;
+    border-radius:14px;
+    padding:15px;
+}
+
+.full-width{
+    grid-column:1 / -1;
+}
+
+.detail-box label{
+    display:block;
+    font-size:10px;
+    font-weight:700;
+    color:#2563eb;
+    margin-bottom:8px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+}
+
+.detail-value{
+    font-size:13px;
+    color:#334155;
+    line-height:1.6;
+    word-break:break-word;
+}
+
+/* ================= BADGES ================= */
+
+.badge{
+    padding:6px 12px;
+    border-radius:30px;
+    font-size:10px;
+    font-weight:700;
+    display:inline-block;
+}
+
+.open{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.inprogress{
+    background:#fef3c7;
+    color:#b45309;
+}
+
+.closed{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.verified{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.notverified{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+/* ================= UPDATE SECTION ================= */
+
+.update-section{
+    background:#ffffff;
+    border-radius:12px;
+    padding:10px;
+}
+
+/* ================= INPUTS ================= */
+
+.custom-textarea,
+.custom-select{
+    width:100%;
+    border:1px solid #dbeafe;
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13px;
+    outline:none;
+    background:#fff;
+}
+
+.custom-textarea{
+    min-height:80px;
+    resize:vertical;
+}
+
+/* ================= STATUS ================= */
+
+.status-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-top:12px;
+}
+
+.status-box{
+    background:#f8fbff;
+    border-radius:10px;
+    padding:10px;
+}
+
+/* ================= BUTTONS ================= */
+
+.action-buttons{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:14px;
+}
+
+.action-btn{
+    border:none;
+    padding:8px 14px;
+    border-radius:10px;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.2s;
+    font-size:12px;
+}
+
+.action-btn:hover{
+    transform:translateY(-1px);
+}
+
+.ca-btn{
+    background:linear-gradient(135deg,#0052D4,#3B82F6);
+}
+
+.verify-btn{
+    background:linear-gradient(135deg,#10b981,#059669);
+}
+
+.disabled-btn{
+    opacity:0.5;
+    cursor:not-allowed !important;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+
+    .details-grid{
+        grid-template-columns:1fr;
+    }
+
+    .status-grid{
+        grid-template-columns:1fr;
+    }
+
+    .action-buttons{
+        flex-direction:column;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="top-header">
+
+        <button class="back-btn"
+        onclick="history.back()">
+
+            <i class="fas fa-arrow-left"></i>
+
+        </button>
+
+        <div class="header-content">
+
+            <div class="header-icon">
+
+                <i class="fas fa-clipboard-check"></i>
+
+            </div>
+
+            <div class="header-text">
+
+                <h1>Corrective Action Report</h1>
+
+                <p>
+                    Detailed corrective action information and verification report
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= REPORT CARD ================= -->
+
+    <div class="report-card">
+
+        <div class="details-grid">
+
+            <!-- AUDIT ID -->
+
+            <div class="detail-box">
+
+                <label>Audit ID</label>
+
+                <div class="detail-value">
+                    {{ ca.audit_id }}
+                </div>
+
+            </div>
+
+            <!-- NC ID -->
+
+            <div class="detail-box">
+
+                <label>NC ID</label>
+
+                <div class="detail-value">
+                    {{ ca.nc_id }}
+                </div>
+
+            </div>
+
+            <!-- CA ID -->
+
+            <div class="detail-box">
+
+                <label>CA ID</label>
+
+                <div class="detail-value">
+                    {{ ca.ca_id }}
+                </div>
+
+            </div>
+
+            <!-- OWNER -->
+
+            <div class="detail-box">
+
+                <label>CA Owner</label>
+
+                <div class="detail-value">
+                    {{ ca.ca_owner }}
+                </div>
+
+            </div>
+
+            <!-- DUE DATE -->
+
+            <div class="detail-box">
+
+                <label>Due Date</label>
+
+                <div class="detail-value">
+                    {{ ca.due_date or 'N/A' }}
+                </div>
+
+            </div>
+
+            <!-- CREATED -->
+
+            <div class="detail-box">
+
+                <label>Created At</label>
+
+                <div class="detail-value">
+                    {{ ca.created_at }}
+                </div>
+
+            </div>
+
+            <!-- CA STATUS -->
+
+            <div class="detail-box">
+
+                <label>CA Status</label>
+
+                <div class="detail-value">
+
+                    {% if ca.ca_status == 'Open' %}
+
+                        <span class="badge open">
+                            {{ ca.ca_status }}
+                        </span>
+
+                    {% elif ca.ca_status == 'In Progress' %}
+
+                        <span class="badge inprogress">
+                            {{ ca.ca_status }}
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge closed">
+                            {{ ca.ca_status }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- VERIFICATION -->
+
+            <div class="detail-box">
+
+                <label>Verification Status</label>
+
+                <div class="detail-value">
+
+                    {% if ca.verification_status == 'Verified' %}
+
+                        <span class="badge verified">
+                            {{ ca.verification_status }}
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge notverified">
+                            {{ ca.verification_status }}
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- DESCRIPTION -->
+
+            <div class="detail-box full-width">
+
+                <label>Corrective Action Description</label>
+
+                <div class="detail-value">
+
+                    {{ ca.ca_description or 'N/A' }}
+
+                </div>
+
+            </div>
+
+            <!-- ================= RESPONSE SECTION ================= -->
+
+            <div class="detail-box full-width">
+
+                <div class="update-section">
+
+                    <label style="
+                    margin-bottom:8px;
+                    display:block;
+                    font-size:11px;
+                    font-weight:700;
+                    color:#2563eb;">
+
+                        Corrective Action Response
+
+                    </label>
+
+                    <!-- RESPONSE -->
+
+                    <textarea
+                    id="ca_response"
+                    class="custom-textarea"
+                    placeholder="Enter corrective action response...">{{ ca.ca_response or '' }}</textarea>
+
+                    <!-- STATUS -->
+
+                    <div class="status-grid">
+
+                        <!-- CA STATUS -->
+
+                        <div class="status-box">
+
+                            <label style="margin-bottom:6px;">
+                                CA Status
+                            </label>
+
+                            <select
+                            id="ca_status"
+                            class="custom-select">
+
+                                <option value="Open"
+                                {% if ca.ca_status == 'Open' %}selected{% endif %}>
+                                    Open
+                                </option>
+
+                                <option value="In Progress"
+                                {% if ca.ca_status == 'In Progress' %}selected{% endif %}>
+                                    In Progress
+                                </option>
+
+                                <option value="Closed"
+                                {% if ca.ca_status == 'Closed' %}selected{% endif %}>
+                                    Closed
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- VERIFICATION -->
+
+                        <div class="status-box">
+
+                            <label style="margin-bottom:6px;">
+                                Verification Status
+                            </label>
+
+                            <select
+                            id="verification_status"
+                            class="custom-select">
+
+                                <option value="Not Verified"
+                                {% if ca.verification_status == 'Not Verified' %}selected{% endif %}>
+                                    Not Verified
+                                </option>
+
+                                <option value="Verified"
+                                {% if ca.verification_status == 'Verified' %}selected{% endif %}>
+                                    Verified
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <!-- BUTTONS -->
+
+                    <div class="action-buttons">
+
+                        <!-- CA UPDATE -->
+
+                        <button
+                        id="caBtn"
+                        class="action-btn ca-btn"
+                        onclick="updateCAOwner()">
+
+                            <i class="fas fa-user-edit"></i>
+                            CA Update
+
+                        </button>
+
+                        <!-- VERIFY -->
+
+                        <button
+                        id="qaBtn"
+                        class="action-btn verify-btn"
+                        onclick="updateVerification()">
+
+                            <i class="fas fa-check-circle"></i>
+                            Verify
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+function isClosed(){
+
+    const status =
+    document.getElementById("ca_status").value;
+
+    return status === "Closed";
+
+}
+
+
+/* ================= CA UPDATE ================= */
+
+async function updateCAOwner(){
+
+    if(isClosed()){
+
+        alert("❌ CA already Closed");
+        return;
+
+    }
+
+    const ca_response =
+    document.getElementById("ca_response").value;
+
+    const ca_status =
+    document.getElementById("ca_status").value;
+
+    try{
+
+        const response = await fetch(
+        "/update_ca_owner",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                ca_id:"{{ ca.ca_id }}",
+                ca_response:ca_response,
+                ca_status:ca_status
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            alert("✅ Corrective Action Updated");
+            location.reload();
+
+        }else{
+
+            alert(data.message);
+
+        }
+
+    }catch(error){
+
+        console.log(error);
+        alert("Update Failed");
+
+    }
+
+}
+
+
+/* ================= VERIFICATION ================= */
+
+async function updateVerification(){
+
+    const verification_status =
+    document.getElementById("verification_status").value;
+
+    try{
+
+        const response = await fetch(
+        "/update_verification",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                ca_id:"{{ ca.ca_id }}",
+                verification_status:verification_status
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            alert("✅ Verification Updated");
+            location.reload();
+
+        }else{
+
+            alert(data.message);
+
+        }
+
+    }catch(error){
+
+        console.log(error);
+        alert("Verification Failed");
+
+    }
+
+}
+
+
+/* ================= DISABLE BUTTON ================= */
+
+window.onload = function(){
+
+    if(isClosed()){
+
+        const caBtn =
+        document.getElementById("caBtn");
+
+        caBtn.disabled = true;
+
+        caBtn.classList.add("disabled-btn");
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

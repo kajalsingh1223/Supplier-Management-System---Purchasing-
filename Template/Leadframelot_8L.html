@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dimensional Lead Frame Check Point</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 95%;
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      border: 3px solid #0052D4;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+    }
+    .header-title {
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      border-radius: 5px;
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #333;
+      padding: 6px;
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 4px;
+      border: 1px solid #0052D4;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .buttons button {
+      padding: 10px 18px;
+      font-size: 15px;
+      color: white;
+      background-color: #0052D4;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .buttons .back {
+      background-color: #757575;
+    }
+    .delete-btn {
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-title">Dimensional Lead Frame Lot Check Point</div>
+    <form id="leadframe-form">
+      <table>
+        <tr>
+          <td>Leadframe Description</td>
+          <td>
+            <input list="leadframe_options" name="description" value="Lead Frame Lot Check Point 8L" readonly>
+            <!-- <datalist id="leadframe_options">
+              <option value="Lead Frame Lot Check Point 8L">
+              <option value="Lead Frame Lot Check Point 16 N">
+              <option value="Lead Frame Lot Check Point 16 wide">
+            </datalist> -->
+          </td>
+          <td>Date</td>
+          <td><input type="date" name="date" value="2026-01-28"></td>
+        </tr>
+        <tr>
+          <td>Part No</td><td><input type="text" name="part_no" value=""></td>
+          <td>Document Number</td><td><input type="text" name="doc_no" value="4SQMCS03"></td>
+        </tr>
+        <tr>
+          <td>Supplier</td><td><input type="text" name="supplier" value=""></td>
+          <td>Inspected By</td><td><input type="text" name="inspected_by" value=""></td>
+        </tr>
+        <tr>
+          <td>Mfg Date</td><td><input type="date" name="mfg_date" value=""></td>
+          <td>Exp Date</td><td><input type="date" name="exp_date" value=""></td>
+        </tr>
+        <tr>
+          <td>Number of Quantity</td><td><input type="number" name="quantity" value=""></td>
+          <td>D.O Number</td><td><input type="text" name="do_no" value=""></td>
+        </tr>
+        <tr>
+          <td>Rev No</td><td><input type="text" name="rev_no" value="A00"></td>
+          <td>Sample Size</td><td><input type="text" name="sample_size" value="1/LOT"></td>
+        </tr>
+        <tr>
+          <td>Lot No</td><td><input type="text" name="lot_no" value=""></td>
+          <td>Inspection Date</td><td><input type="date" name="inspection_date" value=""></td>
+        </tr>
+      </table>
+      <br>
+ 
+      <div class="header-title" style="font-size: 18px;">Stamping Dimension</div>
+      <table id="measure-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Inspection Parameter</th>
+            <th colspan="2">SPEC (mm)</th>
+            <th colspan="5">Measurement</th>
+            <th rowspan="2">Remarks</th>
+            <th rowspan="2">Action</th>
+          </tr>
+          <tr>
+            <th>LSL</th><th>USL</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+          </tr>
+        </thead>
+        <tbody id="measure-body">
+          <tr>
+            <td><input type="text" name="param[]" value="Pilot Hole Diameter Top" readonly></td>
+            <td><input type="text" name="lsl[]" value="1.475"></td>
+            <td><input type="text" name="usl[]" value="1.525"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Frame Width" readonly></td>
+            <td><input type="text" name="lsl[]" value="74.943"></td>
+            <td><input type="text" name="usl[]" value="75.051"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Strip Pitch Top" readonly></td>
+            <td><input type="text" name="lsl[]" value="209.949"></td>
+            <td><input type="text" name="usl[]" value="210.051"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Pad Width (X)" readonly></td>
+            <td><input type="text" name="lsl[]" value="3.400"></td>
+            <td><input type="text" name="usl[]" value="3.500"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Pad Width (Y)" readonly></td>
+            <td><input type="text" name="lsl[]" value="2.274"></td>
+            <td><input type="text" name="usl[]" value="2.374"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Lead Width" readonly></td>
+            <td><input type="text" name="lsl[]" value="0.3426"></td>
+            <td><input type="text" name="usl[]" value="0.3807"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Lead Pitch" readonly></td>
+            <td><input type="text" name="lsl[]" value="1.250"></td>
+            <td><input type="text" name="usl[]" value="1.290"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Unit Pitch Top" readonly></td>
+            <td><input type="text" name="lsl[]" value="14.975"></td>
+            <td><input type="text" name="usl[]" value="15.025"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Frame Thickness" readonly></td>
+            <td><input type="text" name="lsl[]" value="0.195"></td>
+            <td><input type="text" name="usl[]" value="0.211"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Downset Length" readonly></td>
+            <td><input type="text" name="lsl[]" value="3.480"></td>
+            <td><input type="text" name="usl[]" value="3.988"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Cutting Length (Bottom Both Ends)" readonly></td>
+            <td><input type="text" name="lsl[]" value="7.449"></td>
+            <td><input type="text" name="usl[]" value="7.551"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="param[]" value="Strip Length" readonly></td>
+            <td><input type="text" name="lsl[]" value="239.898"></td>
+            <td><input type="text" name="usl[]" value="240.102"></td>
+            <td><input type="text" name="m1[]"></td>
+            <td><input type="text" name="m2[]"></td>
+            <td><input type="text" name="m3[]"></td>
+            <td><input type="text" name="m4[]"></td>
+            <td><input type="text" name="m5[]"></td>
+            <td><input type="text" name="remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+ 
+                      <!-- EXTRA PARAMETERS ADDED HERE
+          <tr class="param-row extra-param">
+              <td><input type="text" name="param[]" value="Param10"></td>
+              <td><input type="text" name="lsl[]" value=""></td>
+              <td><input type="text" name="usl[]" value=""></td>
+              <td><input type="text" name="m1[]"></td>
+              <td><input type="text" name="m2[]"></td>
+              <td><input type="text" name="m3[]"></td>
+              <td><input type="text" name="m4[]"></td>
+              <td><input type="text" name="m5[]"></td>
+              <td><input type="text" name="remark[]"></td>
+              <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+            </tr>
+ 
+            <tr class="param-row extra-param">
+              <td><input type="text" name="param[]" value="Param11"></td>
+              <td><input type="text" name="lsl[]" value=""></td>
+              <td><input type="text" name="usl[]" value=""></td>
+              <td><input type="text" name="m1[]"></td>
+              <td><input type="text" name="m2[]"></td>
+              <td><input type="text" name="m3[]"></td>
+              <td><input type="text" name="m4[]"></td>
+              <td><input type="text" name="m5[]"></td>
+              <td><input type="text" name="remark[]"></td>
+              <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+            </tr>
+ 
+            <tr class="param-row extra-param">
+              <td><input type="text" name="param[]" value="Param12"></td>
+              <td><input type="text" name="lsl[]" value=""></td>
+              <td><input type="text" name="usl[]" value=""></td>
+              <td><input type="text" name="m1[]"></td>
+              <td><input type="text" name="m2[]"></td>
+              <td><input type="text" name="m3[]"></td>
+              <td><input type="text" name="m4[]"></td>
+              <td><input type="text" name="m5[]"></td>
+              <td><input type="text" name="remark[]"></td>
+              <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr> -->
+ 
+ 
+        </tbody>
+      </table>
+ 
+      <br>
+      <div class="header-title" style="font-size: 18px;">Visual Inspection</div>
+      <table id="visual-table">
+       <thead>
+          <tr><th rowspan="2">Visual Inspection</th><th colspan="2">SPEC</th><th colspan="5">Measurement</th><th rowspan="2">Remarks</th><th rowspan="2">Action</th></tr>
+          <tr><th>OK</th><th>NOT OK</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+        </thead>
+        <tbody id="visual-body">
+          <tr>
+            <td><input type="text" name="visual_param[]" value="Scratches" readonly></td>
+            <td><input type="text" name="visual_spec[]" value="OK"></td>
+            <td><input type="text" name="visual_usl[]" value="NOT OK"></td>
+            <td><input type="text" name="visual_m1[]"></td>
+            <td><input type="text" name="visual_m2[]"></td>
+            <td><input type="text" name="visual_m3[]"></td>
+            <td><input type="text" name="visual_m4[]"></td>
+            <td><input type="text" name="visual_m5[]"></td>
+            <td><input type="text" name="visual_remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="visual_param[]" value="Cracks or Breaks" readonly></td>
+            <td><input type="text" name="visual_spec[]" value="OK"></td>
+            <td><input type="text" name="visual_usl[]" value="NOT OK"></td>
+            <td><input type="text" name="visual_m1[]"></td>
+            <td><input type="text" name="visual_m2[]"></td>
+            <td><input type="text" name="visual_m3[]"></td>
+            <td><input type="text" name="visual_m4[]"></td>
+            <td><input type="text" name="visual_m5[]"></td>
+            <td><input type="text" name="visual_remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="visual_param[]" value="Bending" readonly></td>
+            <td><input type="text" name="visual_spec[]" value="OK"></td>
+            <td><input type="text" name="visual_usl[]" value="NOT OK"></td>
+            <td><input type="text" name="visual_m1[]"></td>
+            <td><input type="text" name="visual_m2[]"></td>
+            <td><input type="text" name="visual_m3[]"></td>
+            <td><input type="text" name="visual_m4[]"></td>
+            <td><input type="text" name="visual_m5[]"></td>
+            <td><input type="text" name="visual_remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+          <tr>
+            <td><input type="text" name="visual_param[]" value="Flatness" readonly></td>
+            <td><input type="text" name="visual_spec[]" value="OK"></td>
+            <td><input type="text" name="visual_usl[]" value="NOT OK"></td>
+            <td><input type="text" name="visual_m1[]"></td>
+            <td><input type="text" name="visual_m2[]"></td>
+            <td><input type="text" name="visual_m3[]"></td>
+            <td><input type="text" name="visual_m4[]"></td>
+            <td><input type="text" name="visual_m5[]"></td>
+            <td><input type="text" name="visual_remark[]"></td>
+            <td><button type="button" class="delete-btn" onclick="deleteRow(this)">❌</button></td>
+          </tr>
+ 
+        </tbody>
+      </table>
+ 
+      <div class="buttons">
+        <button type="button" class="back" onclick="window.location.href='/incomingqualitydashboard'">Back</button>
+        <button type="button" onclick="addRow('measure-body')">Add Stamping Row</button>
+        <button type="button" onclick="addRow('visual-body')">Add Visual Row</button>
+        <button type="submit">Submit</button>
+      </div>
+    </form>
+  </div>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ <script>
+function addRow(section) {
+  const table = document.getElementById(section);
+  const row = table.rows[0].cloneNode(true);
+ 
+  row.querySelectorAll("input").forEach((input, index) => {
+    input.value = "";
+    if (index === 0) input.removeAttribute("readonly");
+ 
+    const originalName = input.getAttribute("name");
+    if (originalName) {
+      const baseName = originalName.replace(/\[\]$/, "");
+      input.setAttribute("name", baseName + "[]");
+    }
+  });
+ 
+  table.appendChild(row);
+}
+ 
+function deleteRow(btn) {
+  const row = btn.closest("tr");
+  const tbody = row.parentElement;
+  if (tbody.rows.length > 1) tbody.removeChild(row);
+}
+ 
+/* ===== JSON COLLECTOR ===== */
+function collectExtraRows(section) {
+  const table = document.getElementById(section);
+  if (!table) return "[]";
+ 
+  const rows = table.querySelectorAll("tr");
+  const data = [];
+ 
+  rows.forEach(row => {
+    const rowData = {};
+    row.querySelectorAll("input").forEach(input => {
+      const name = input.name?.replace(/\[\]$/, "");
+      if (name) rowData[name] = input.value || "";
+    });
+    if (Object.keys(rowData).length) data.push(rowData);
+  });
+ 
+  return JSON.stringify(data);
+}
+ 
+/* ===== SUBMIT ===== */
+document.getElementById("leadframe-form").addEventListener("submit", function(e) {
+  e.preventDefault();
+ 
+  const formData = new FormData(this);
+  formData.append("ExtraStampingParams", collectExtraRows("measure-body"));
+  formData.append("ExtraVisualParams", collectExtraRows("visual-body"));
+ 
+  fetch("/submit_leadframe_inspection", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(data.message || "✅ Form submitted successfully!");
+    location.reload();
+  })
+  .catch(err => alert("Submission failed"));
+});
+</script>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+<script>
+/* ===============================
+   STAMPING AUTO PASS / FAIL
+================================ */
+function evaluateStampingRow(row) {
+  const lsl = parseFloat(row.querySelector('input[name="lsl[]"]')?.value);
+  const usl = parseFloat(row.querySelector('input[name="usl[]"]')?.value);
+ 
+  let hasFail = false;
+  let hasValue = false;
+ 
+  for (let i = 1; i <= 5; i++) {
+    const input = row.querySelector(`input[name="m${i}[]"]`);
+    if (!input) continue;
+ 
+    input.style.background = "";
+ 
+    const val = parseFloat(input.value);
+    if (isNaN(val)) continue;
+ 
+    hasValue = true;
+ 
+    if (isNaN(lsl) || isNaN(usl) || val < lsl || val > usl) {
+      input.style.background = "#ffcccc"; // RED
+      hasFail = true;
+    } else {
+      input.style.background = "#ccffcc"; // GREEN
+    }
+  }
+ 
+  const remark = row.querySelector('input[name="remark[]"]');
+  if (!remark) return;
+ 
+  if (!hasValue) {
+    remark.value = "";
+    remark.style.background = "";
+  } else if (hasFail) {
+    remark.value = "FAIL";
+    remark.style.background = "#ff4d4d";
+    remark.style.color = "white";
+  } else {
+    remark.value = "PASS";
+    remark.style.background = "#2ecc71";
+    remark.style.color = "white";
+  }
+}
+ 
+/* ===============================
+   VISUAL AUTO PASS / FAIL
+================================ */
+function evaluateVisualRow(row) {
+  let hasFail = false;
+  let hasValue = false;
+ 
+  const failWords = ["NOT OK", "NG", "DEFECT", "CRACK", "SCRATCH", "FAIL"];
+ 
+  for (let i = 1; i <= 5; i++) {
+    const input = row.querySelector(`input[name="visual_m${i}[]"]`);
+    if (!input) continue;
+ 
+    input.style.background = "";
+    const val = input.value.trim().toUpperCase();
+    if (!val) continue;
+ 
+    hasValue = true;
+ 
+    if (failWords.some(word => val.includes(word))) {
+      input.style.background = "#ffcccc"; // RED
+      hasFail = true;
+    } else {
+      input.style.background = "#ccffcc"; // GREEN
+    }
+  }
+ 
+  const remark = row.querySelector('input[name="visual_remark[]"]');
+  if (!remark) return;
+ 
+  if (!hasValue) {
+    remark.value = "";
+    remark.style.background = "";
+  } else if (hasFail) {
+    remark.value = "FAIL";
+    remark.style.background = "#ff4d4d";
+    remark.style.color = "white";
+  } else {
+    remark.value = "PASS";
+    remark.style.background = "#2ecc71";
+    remark.style.color = "white";
+  }
+}
+ 
+/* ===============================
+   EVENT LISTENERS
+================================ */
+document.addEventListener("input", function (e) {
+  const row = e.target.closest("tr");
+  if (!row) return;
+ 
+  if (
+    e.target.name?.startsWith("m") ||
+    e.target.name === "lsl[]" ||
+    e.target.name === "usl[]"
+  ) {
+    evaluateStampingRow(row);
+  }
+ 
+  if (e.target.name?.startsWith("visual_m")) {
+    evaluateVisualRow(row);
+  }
+});
+</script>
+ 
+</body>
+</html>

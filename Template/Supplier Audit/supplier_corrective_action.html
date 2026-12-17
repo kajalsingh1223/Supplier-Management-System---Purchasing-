@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Corrective Action Management</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:#f4f7fc;
+    padding:16px;
+    color:#344054;
+}
+
+/* ================= PAGE ================= */
+
+.page-container{
+    max-width:1180px;
+    margin:auto;
+}
+
+/* ================= HEADER ================= */
+
+.top-header{
+    background:
+    linear-gradient(135deg,#0052D4,#3B82F6);
+
+    border-radius:18px;
+    padding:16px 22px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+
+    margin-bottom:18px;
+
+    box-shadow:
+    0 10px 24px rgba(0,0,0,0.08);
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    width:100%;
+}
+
+.header-icon{
+    width:48px;
+    height:48px;
+    border-radius:14px;
+
+    background:rgba(255,255,255,0.16);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    color:#fff;
+    font-size:20px;
+}
+
+.header-text h1{
+    color:#fff;
+    font-size:24px;
+    margin-bottom:3px;
+}
+
+.header-text p{
+    color:rgba(255,255,255,0.92);
+    font-size:12px;
+}
+
+/* ================= CARD ================= */
+
+.card{
+    background:#fff;
+    border-radius:18px;
+    overflow:hidden;
+
+    border:1px solid #e3ebf5;
+
+    margin-bottom:20px;
+
+    box-shadow:
+    0 6px 16px rgba(0,0,0,0.05);
+}
+
+.card-header{
+    padding:15px 18px;
+
+    display:flex;
+    align-items:center;
+    gap:10px;
+
+    border-bottom:1px solid #edf2f7;
+
+    background:#f8fbff;
+}
+
+.card-header h2{
+    font-size:16px;
+    color:#111827;
+}
+
+.card-header i{
+    color:#0052D4;
+    font-size:16px;
+}
+
+/* ================= TABLE ================= */
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+.ca-table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:980px;
+}
+
+.ca-table thead{
+    background:#eef4ff;
+}
+
+.ca-table thead th{
+    color:#0052D4;
+    text-align:left;
+    padding:13px 12px;
+    font-size:12px;
+    font-weight:700;
+    border-bottom:1px solid #dbe7ff;
+    white-space:nowrap;
+}
+
+.ca-table tbody tr{
+    border-bottom:1px solid #edf2f7;
+    transition:0.3s;
+}
+
+.ca-table tbody tr:hover{
+    background:#f8fbff;
+}
+
+.ca-table tbody td{
+    padding:10px;
+    vertical-align:middle;
+}
+
+/* ================= INPUTS ================= */
+
+.small-input{
+    width:110px;
+}
+
+.ca-input,
+.ca-select,
+.ca-textarea{
+    width:100%;
+
+    border:1px solid #d6dfef;
+    border-radius:10px;
+
+    padding:9px 11px;
+
+    font-size:13px;
+    background:#fff;
+
+    outline:none;
+    transition:0.3s;
+}
+
+.ca-input:focus,
+.ca-select:focus,
+.ca-textarea:focus{
+    border-color:#0052D4;
+
+    box-shadow:
+    0 0 0 3px rgba(0,82,212,0.08);
+}
+
+.ca-textarea{
+    resize:vertical;
+    min-height:42px;
+}
+
+/* ================= BUTTON ================= */
+
+.submit-btn{
+    border:none;
+    padding:9px 14px;
+    border-radius:10px;
+    cursor:pointer;
+
+    color:#fff;
+    font-size:12px;
+    font-weight:700;
+
+    background:
+    linear-gradient(135deg,#0052D4,#3B82F6);
+
+    transition:0.3s;
+
+    white-space:nowrap;
+}
+
+.submit-btn:hover{
+    transform:translateY(-2px);
+}
+
+/* ================= STATUS ================= */
+
+.status-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    padding:6px 12px;
+    border-radius:30px;
+
+    font-size:11px;
+    font-weight:700;
+}
+
+.status-open{
+    background:#e8f1ff;
+    color:#0052D4;
+}
+
+.status-progress{
+    background:#fff4db;
+    color:#c98a00;
+}
+
+.status-closed{
+    background:#e8f8ef;
+    color:#1f9254;
+}
+
+.verify-no{
+    background:#ffe8e8;
+    color:#d92d20;
+}
+
+.verify-yes{
+    background:#e8f8ef;
+    color:#1f9254;
+}
+
+/* ================= EMPTY ================= */
+
+.empty-row{
+    text-align:center;
+    padding:24px !important;
+    color:#98a2b3;
+    font-size:14px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+
+    body{
+        padding:10px;
+    }
+
+    .top-header{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .header-text h1{
+        font-size:21px;
+    }
+
+}
+
+
+/* ================= BACK BUTTON ================= */
+
+.back-btn{
+    width:42px;
+    height:42px;
+    border:none;
+    border-radius:12px;
+
+    background:rgba(255,255,255,0.16);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    color:#fff;
+    font-size:16px;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.28);
+    transform:translateY(-2px);
+}
+
+/* ================= ACTION BUTTON ================= */
+
+.action-icon-btn{
+    width:38px;
+    height:38px;
+
+    border:none;
+    border-radius:10px;
+
+    background:linear-gradient(135deg,#0052D4,#3B82F6);
+
+    color:#fff;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    cursor:pointer;
+
+    transition:0.3s;
+
+    font-size:14px;
+}
+
+.action-icon-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 14px rgba(0,82,212,0.25);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+<!-- ================= HEADER ================= -->
+
+<!-- ================= HEADER ================= -->
+
+<div class="top-header">
+
+    <button class="back-btn"
+    onclick="history.back()">
+
+        <i class="fas fa-arrow-left"></i>
+
+    </button>
+
+    <div class="header-left">
+
+        <div class="header-icon">
+
+            <i class="fas fa-screwdriver-wrench"></i>
+
+        </div>
+
+        <div class="header-text">
+
+            <h1>Corrective Action</h1>
+
+            <p>
+                Manage corrective action records and verification
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= FORM TABLE ================= -->
+
+<div class="card">
+
+    <div class="card-header">
+
+        <i class="fas fa-clipboard-check"></i>
+
+        <h2>Corrective Action Form</h2>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="ca-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Audit ID</th>
+                    <th>NC ID</th>
+                    <th>CA ID</th>
+                    <th>CA Description</th>
+                    <th>CA Owner</th>
+                    <th>CA Status</th>
+                    <th>Verification</th>
+                    <th>Submit</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="caTableBody">
+
+                <tr>
+
+                    <!-- AUDIT ID -->
+
+                    <td>
+                        <input type="text"
+                        class="ca-input small-input"
+                        value="{{ audit_id }}"
+                        readonly>
+
+                    </td>
+
+                    <!-- NC ID -->
+
+                    <td>
+
+                        <input type="text"
+                        class="ca-input small-input"
+                        value="{{ nc_id }}"
+                        readonly>
+
+                    </td>
+
+                    <!-- CA ID -->
+
+                    <td>
+
+                       <input type="text"
+                        id="caid"
+                        class="ca-input small-input"
+                        value="{{ next_ca_id }}"
+                        readonly>
+
+                    </td>
+
+                    <!-- DESCRIPTION -->
+
+                    <td style="min-width:250px;">
+
+                        <textarea
+                        class="ca-textarea"
+                        id="description"
+                        placeholder="Enter corrective action description"></textarea>
+
+                    </td>
+
+                    <!-- OWNER -->
+
+                    <td style="min-width:180px;">
+
+                        <input type="text"
+                        class="ca-input"
+                        id="owner"
+                        placeholder="Enter owner name">
+
+                    </td>
+
+                    <!-- STATUS -->
+
+                    <td style="min-width:150px;">
+
+                        <select class="ca-select"
+                        id="status">
+
+                            <option value="Open">
+                                Open
+                            </option>
+
+                            <option value="In Progress">
+                                In Progress
+                            </option>
+
+                            <option value="Closed">
+                                Closed
+                            </option>
+
+                        </select>
+
+                    </td>
+
+                    <!-- VERIFICATION -->
+
+                    <td style="min-width:150px;">
+
+                        <select class="ca-select"
+                        id="verification">
+
+                            <option value="Not Verified">
+                                Not Verified
+                            </option>
+
+                            <option value="Verified">
+                                Verified
+                            </option>
+
+                        </select>
+
+                    </td>
+
+                    <!-- SUBMIT -->
+
+                    <td>
+
+                        <button type="button"
+                        class="submit-btn"
+                        onclick="submitCA()">
+
+                            <i class="fas fa-paper-plane"></i>
+
+                            Submit
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- ================= MASTERLIST ================= -->
+
+<div class="card">
+
+    <div class="card-header">
+
+        <i class="fas fa-table-list"></i>
+
+        <h2>Corrective Action Masterlist</h2>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="ca-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Audit ID</th>
+                    <th>NC ID</th>
+                    <th>CA ID</th>
+                    <th>Description</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Verification</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+           <tbody id="masterlistBody">
+
+{% if corrective_actions %}
+
+    {% for ca in corrective_actions %}
+
+    <tr>
+
+        <td>{{ ca.audit_id }}</td>
+
+        <td>{{ ca.nc_id }}</td>
+
+        <td>{{ ca.ca_id }}</td>
+
+        <td>{{ ca.ca_description }}</td>
+
+        <td>{{ ca.ca_owner }}</td>
+
+        <td>
+
+            {% if ca.ca_status == 'Open' %}
+
+                <span class="status-pill status-open">
+
+                    {{ ca.ca_status }}
+
+                </span>
+
+            {% elif ca.ca_status == 'In Progress' %}
+
+                <span class="status-pill status-progress">
+
+                    {{ ca.ca_status }}
+
+                </span>
+
+            {% else %}
+
+                <span class="status-pill status-closed">
+
+                    {{ ca.ca_status }}
+
+                </span>
+
+            {% endif %}
+
+        </td>
+
+        <td>
+
+        {% if ca.verification_status == 'Verified' %}
+
+            <span class="status-pill verify-yes">
+
+                {{ ca.verification_status }}
+
+            </span>
+
+        {% else %}
+
+            <span class="status-pill verify-no">
+
+                {{ ca.verification_status }}
+
+            </span>
+
+        {% endif %}
+
+    </td>
+
+    <td>
+
+    <button class="action-icon-btn"
+    title="View Details"
+    onclick="viewReport('{{ ca.ca_id }}')">
+
+        <i class="fas fa-eye"></i>
+
+</button>
+
+    </td>
+
+        </tr>
+
+        {% endfor %}
+
+    {% else %}
+
+        <tr>
+
+            <td colspan="8"
+            class="empty-row">
+
+                No corrective action submitted yet
+
+            </td>
+
+        </tr>
+
+    {% endif %}
+
+    </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+async function submitCA(){
+
+    const auditid = "{{ audit_id }}";
+    const ncid = "{{ nc_id }}";
+
+    const caid =
+    document.getElementById('caid').value;
+
+    const description =
+    document.getElementById('description').value;
+
+    const owner =
+    document.getElementById('owner').value;
+
+    const status =
+    document.getElementById('status').value;
+
+    const verification =
+    document.getElementById('verification').value;
+
+    if(description.trim() === ""){
+
+        alert("Please enter CA Description");
+        return;
+
+    }
+
+    if(owner.trim() === ""){
+
+        alert("Please enter CA Owner");
+        return;
+
+    }
+
+    try{
+
+        const response = await fetch(
+        "/submit_corrective_action",{
+
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+
+                audit_id:auditid,
+                nc_id:ncid,
+                ca_id:caid,
+                ca_description:description,
+                ca_owner:owner,
+                ca_status:status,
+                verification_status:verification
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if(data.success){
+
+            alert("✅ Corrective Action Submitted");
+
+            location.reload();
+
+        }else{
+
+            alert(data.message);
+
+        }
+
+    }catch(error){
+
+        console.log(error);
+
+        alert("Submission Failed");
+
+    }
+
+}
+
+/* ================= VIEW REPORT ================= */
+
+function viewReport(ca_id){
+
+    window.location.href =
+    "/corrective_action_report/" + ca_id;
+
+}
+
+
+</script>
+
+</body>
+</html>

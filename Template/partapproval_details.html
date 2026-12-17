@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Part Approval Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 800px;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      position: relative;
+    }
+
+    .header {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px 20px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+    }
+
+    .header i {
+      margin-right: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+      width: 30%;
+    }
+
+    td {
+      background-color: #f9f9f9;
+    }
+
+    .back-link {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .back-link a {
+      text-decoration: none;
+      background-color: #0052D4;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .back-link a:hover {
+      background-color: #003C8F;
+    }
+
+    /* Floating edit button */
+    .edit-btn {
+      position: absolute;
+      bottom: 25px;
+      right: 25px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    .edit-btn:hover {
+      background-color: #003C8F;
+    }
+
+    .save-cancel-box {
+      display: none;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .save-btn, .cancel-btn {
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 0 10px;
+    }
+
+    .save-btn { background-color: #28a745; color:white; }
+    .cancel-btn { background-color: #dc3545; color:white; }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <div class="header">
+      <i class="fas fa-cube"></i> Part Approval Details
+    </div>
+
+    <form id="editForm" enctype="multipart/form-data">
+    <table>
+      <tr>
+        <th>Part Number</th>
+        <td>
+            <span class="text">{{ data['PartNumber'] }}</span>
+            <input type="text" name="PartNumber" value="{{ data['PartNumber'] }}" style="display:none; width:100%;">
+        </td>
+      </tr>
+
+      <tr>
+        <th>Description</th>
+        <td>
+            <span class="text">{{ data['PartDescription'] }}</span>
+            <input type="text" name="PartDescription" value="{{ data['PartDescription'] }}" style="display:none; width:100%;">
+        </td>
+      </tr>
+
+      <tr>
+        <th>Supplier</th>
+        <td>
+            <span class="text">{{ data['SupplierName'] }}</span>
+            <input type="text" name="SupplierName" value="{{ data['SupplierName'] }}" style="display:none; width:100%;">
+        </td>
+      </tr>
+
+      <tr>
+        <th>Final Product</th>
+        <td>
+            <span class="text">{{ data['FinalProduct'] }}</span>
+            <input type="text" name="FinalProduct" value="{{ data['FinalProduct'] }}" style="display:none; width:100%;">
+        </td>
+      </tr>
+
+      <tr>
+        <th>CCB Number</th>
+        <td>
+            <span class="text">{{ data['CCBNumber'] or '—' }}</span>
+            <input type="text" name="CCBNumber" value="{{ data['CCBNumber'] or '' }}" style="display:none; width:100%;">
+        </td>
+      </tr>
+
+      <tr>
+        <th>Document</th>
+        <td>
+            <span class="text">
+            {% if data.get('PSWDocumentPath') %}
+              <a href="{{ url_for('serve_uploaded_file', filename=data['PSWDocumentPath'].replace('uploads\\','').replace('uploads/','').replace('\\','/')) }}" target="_blank">View</a>
+            {% else %}
+              N/A
+            {% endif %}
+            </span>
+
+            <input type="file" name="PSWDocumentPath" accept=".pdf" style="display:none;">
+        </td>
+      </tr>
+
+      <tr>
+        <th>Submitted At</th>
+        <td>{{ data['CreatedAt'] }}</td>
+      </tr>
+    </table>
+
+    <div class="save-cancel-box">
+        <button type="submit" class="save-btn"><i class="fas fa-save"></i> Save</button>
+        <button type="button" class="cancel-btn" onclick="location.reload()"><i class="fas fa-times"></i> Cancel</button>
+    </div>
+
+    </form>
+
+    <div class="back-link">
+      <a href="{{ url_for('part_approval_masterlist') }}"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+    </div>
+
+    <button class="edit-btn" id="editBtn" title="Edit"><i class="fas fa-edit"></i></button>
+  </div>
+
+  <script>
+    const editBtn = document.getElementById("editBtn");
+    const saveCancelBox = document.querySelector(".save-cancel-box");
+
+    editBtn.addEventListener("click", () => {
+      document.querySelectorAll(".text").forEach(el => el.style.display = "none");
+      document.querySelectorAll("input").forEach(el => el.style.display = "inline-block");
+      editBtn.style.display = "none";
+      saveCancelBox.style.display = "block";
+    });
+
+    document.getElementById("editForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      const response = await fetch("/partapproval/update/{{ data['Id'] }}", {
+        method: "POST",
+        body: formData
+      });
+
+      const result = await response.json();
+      if (result.message) {
+        alert("✔ " + result.message);
+        location.reload();
+      } else {
+        alert("Error: " + (result.error || "Update failed"));
+      }
+    });
+  </script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create SCAR</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 60%;
+      background-color: white;
+      padding: 20px;
+      border: 3px solid #0052D4;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px #bbb;
+    }
+
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    input[type="file"] {
+      padding: 5px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 16px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #003C8F;
+    }
+
+    .back-btn {
+      background-color: #757575;
+    }
+
+    .back-btn:hover {
+      background-color: #555;
+    }
+
+   /* Container must be relative for dropdown */
+.form-group {
+  position: relative;
+}
+
+/* Input field */
+input[name="scar_owner"] {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid #cbd2dc;
+  font-size: 14px;
+}
+
+/* SCAR Owner input */
+input[name="scar_owner"] {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #cbd2dc;
+  font-size: 14px;
+  outline: none;
+}
+
+input[name="scar_owner"]:focus {
+  border-color: #0052D4;
+  box-shadow: 0 0 3px rgba(0, 82, 212, 0.5);
+}
+
+/* SCAR Owner input */
+input[name="scar_owner"] {
+  width: 100%;
+  padding: 10px;
+  border-radius: 4px;
+  border: 1px solid #0052D4; /* blue border like others */
+  font-size: 14px;
+  outline: none;
+}
+
+input[name="scar_owner"]:focus {
+  border-color: #003C8F; /* darker blue on focus */
+  box-shadow: 0 0 3px rgba(0, 92, 212, 0.5);
+}
+
+/* Suggestions dropdown */
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid #0052D4; /* same blue border */
+  border-top: none; /* avoid double border at top */
+  border-radius: 0 0 4px 4px;
+  max-height: 150px;
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+}
+
+/* Show suggestions when active */
+.suggestions.active {
+  display: block;
+}
+
+/* Each suggestion item */
+.suggestion-item {
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Hover effect */
+.suggestion-item:hover {
+  background-color: #f0f0f0;
+}
+
+
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="header">
+    Supplier Corrective Action Request (SCAR)
+  </div>
+
+  <form id="scarForm" enctype="multipart/form-data" method="post">
+
+ <div class="form-group">
+  <label>SCAR ID (Auto-generated)</label>
+  <input type="text" id="scar_id_display" value="{{ scar_id }}" readonly>
+  <input type="hidden" id="scar_id" name="scar_id" value="{{ scar_id }}">
+</div>
+
+
+
+
+
+
+<div class="form-group">
+  <label>SCAR Owner</label>
+  <input type="text" name="scar_owner" id="scar_owner" autocomplete="off" required>
+  <div id="owner_suggestions" class="suggestions"></div>
+</div>
+
+
+    <div class="form-group">
+      <label>Audit Date</label>
+      <input type="date" name="audit_date" required>
+    </div>
+
+    <div class="form-group">
+      <label>Process</label>
+      <input type="text" name="process">
+    </div>
+
+    <div class="form-group">
+      <label>Auditor</label>
+      <input type="text" name="auditor">
+    </div>
+
+    <div class="form-group">
+      <label>Package</label>
+      <input type="text" name="package">
+    </div>
+
+    <div class="form-group">
+      <label>NC Description</label>
+      <textarea name="nc_description"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Attachments</label>
+      <input type="file" name="attachment">
+    </div>
+
+    <div class="buttons">
+      <button type="button" class="back-btn"
+        onclick="window.location.href='/scar_dashboard'">
+        Back
+      </button>
+
+      <button type="submit">
+        Submit
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<!-- <script>
+document.getElementById('scarForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch('/submit_scar', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert('✅ SCAR submitted successfully');
+            this.reset();   // only reset form
+        } else {
+            alert('❌ ' + data.error);
+        }
+    })
+    .catch(() => {
+        alert('❌ Network error');
+    });
+});
+</script>
+
+<script>
+fetch('/get_next_scar_id')
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById('scar_id_display').value = data.next_scar_id;
+    document.getElementById('scar_id').value = data.next_scar_id;
+  });
+
+
+const ownerInput = document.getElementById('scar_owner');
+const suggestionsDiv = document.getElementById('owner_suggestions');
+
+ownerInput.addEventListener('input', function() {
+    const val = this.value.trim();
+    if (!val) {
+        suggestionsDiv.innerHTML = '';
+        suggestionsDiv.classList.remove('active');
+        return;
+    }
+
+    fetch(`/employee_suggestions?q=${val}`)
+        .then(res => res.json())
+        .then(data => {
+            suggestionsDiv.innerHTML = '';
+            if (data.length === 0) {
+                suggestionsDiv.classList.remove('active');
+                return;
+            }
+
+            data.forEach(name => {
+                const div = document.createElement('div');
+                div.textContent = name;
+                div.classList.add('suggestion-item');
+                div.addEventListener('click', () => {
+                    ownerInput.value = name;
+                    suggestionsDiv.innerHTML = '';
+                    suggestionsDiv.classList.remove('active');
+                });
+                suggestionsDiv.appendChild(div);
+            });
+
+            suggestionsDiv.classList.add('active');
+        });
+});
+
+// Optional: hide suggestions if clicked outside
+document.addEventListener('click', (e) => {
+    if (!ownerInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+        suggestionsDiv.innerHTML = '';
+        suggestionsDiv.classList.remove('active');
+    }
+});
+
+
+const scarForm = document.getElementById('scarForm');
+
+scarForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const enteredName = ownerInput.value.trim();
+    if (!enteredName) {
+        alert('❌ SCAR Owner is required.');
+        ownerInput.focus();
+        return;
+    }
+
+    // Call backend to check if employee exists
+    try {
+        const res = await fetch(`/validate_employee_name?name=${encodeURIComponent(enteredName)}`);
+        const data = await res.json();
+
+        if (!data.valid) {
+            alert('❌ Please enter the valid name.');
+            ownerInput.focus();
+            return;
+        }
+
+        // If valid, submit the form as usual
+        const formData = new FormData(scarForm);
+        fetch('/submit_scar', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ SCAR submitted successfully');
+                scarForm.reset();
+            } else {
+                alert('❌ ' + data.error);
+            }
+        })
+        .catch(() => alert('❌ Network error'));
+
+    } catch (err) {
+        alert('❌ Could not validate SCAR Owner. Try again.');
+        console.error(err);
+    }
+});
+
+
+</script>
+ -->
+<script>
+const ownerInput = document.getElementById('scar_owner');
+const suggestionsDiv = document.getElementById('owner_suggestions');
+const scarForm = document.getElementById('scarForm');
+
+// Remove any previous submit listeners (optional safety)
+scarForm.addEventListener('submit', async function(e) {
+    e.preventDefault(); // stop default submission
+
+    const enteredName = ownerInput.value.trim();
+    if (!enteredName) {
+        alert('❌ SCAR Owner is required.');
+        ownerInput.focus();
+        return;
+    }
+
+    // Validate employee name via backend
+    try {
+        const res = await fetch(`/validate_employee_name?name=${encodeURIComponent(enteredName)}`);
+        const data = await res.json();
+
+        if (!data.valid) {
+            alert('❌ Please enter a valid SCAR Owner.');
+            ownerInput.focus();
+            return; // stop submission
+        }
+
+        // If valid, submit form
+        const formData = new FormData(scarForm);
+        const submitRes = await fetch('/submit_scar', {
+            method: 'POST',
+            body: formData
+        });
+
+        const submitData = await submitRes.json();
+
+        if (submitData.success) {
+            alert('✅ SCAR submitted successfully');
+            scarForm.reset();
+        } else {
+            alert('❌ ' + submitData.error);
+        }
+
+    } catch (err) {
+        alert('❌ Network error. Try again.');
+        console.error(err);
+    }
+});
+
+// SCAR Owner suggestions
+ownerInput.addEventListener('input', function() {
+    const val = this.value.trim();
+    if (!val) {
+        suggestionsDiv.innerHTML = '';
+        suggestionsDiv.classList.remove('active');
+        return;
+    }
+
+    fetch(`/employee_suggestions?q=${val}`)
+        .then(res => res.json())
+        .then(data => {
+            suggestionsDiv.innerHTML = '';
+            if (data.length === 0) {
+                suggestionsDiv.classList.remove('active');
+                return;
+            }
+
+            data.forEach(name => {
+                const div = document.createElement('div');
+                div.textContent = name;
+                div.classList.add('suggestion-item');
+                div.addEventListener('click', () => {
+                    ownerInput.value = name;
+                    suggestionsDiv.innerHTML = '';
+                    suggestionsDiv.classList.remove('active');
+                });
+                suggestionsDiv.appendChild(div);
+            });
+
+            suggestionsDiv.classList.add('active');
+        });
+});
+
+// Hide suggestions when clicking outside
+document.addEventListener('click', (e) => {
+    if (!ownerInput.contains(e.target) && !suggestionsDiv.contains(e.target)) {
+        suggestionsDiv.innerHTML = '';
+        suggestionsDiv.classList.remove('active');
+    }
+});
+
+// Get next SCAR ID
+fetch('/get_next_scar_id')
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById('scar_id_display').value = data.next_scar_id;
+    document.getElementById('scar_id').value = data.next_scar_id;
+  });
+</script>
+
+</body>
+</html>
+
+
+
+</body>
+</html>

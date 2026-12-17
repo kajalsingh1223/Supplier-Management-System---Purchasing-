@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ITEMS Tracking Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 1000px;
+      margin: auto;
+      background-color: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      border: 3px solid #0052D4;
+      box-shadow: 0 0 10px #aaa;
+    }
+    .header {
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      color: white;
+      padding: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      border-radius: 5px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 10px;
+      border-radius: 5px;
+      border: 2px solid #0052D4;
+      font-size: 16px;
+    }
+    .form-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .form-group > * {
+      flex: 1;
+      min-width: 200px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      justify-content: flex-end;
+    }
+    #checkBtn, #resetBtn {
+      background-color: #0052D4;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+      border: 2px solid #0052D4;
+    }
+    #checkBtn:hover, #resetBtn:hover {
+      background-color: #003c9e;
+    }
+    .card {
+      border: 2px solid #0052D4;
+      border-radius: 10px;
+      margin-top: 20px;
+      padding: 15px;
+      box-shadow: 0 0 5px #ccc;
+    }
+    .card h3 {
+      margin-top: 0;
+      color: #0052D4;
+    }
+    .badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      color: white;
+    }
+    .badge.submitted { background-color: #6c757d; }
+    .badge.approved { background-color: #28a745; }
+    .badge.ordered { background-color: #17a2b8; }
+    .badge.ready { background-color: #ffc107; color: black; }
+    .badge.collected { background-color: #007bff; }
+
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      position: relative;
+    }
+    .step::before {
+      content: "";
+      height: 6px;
+      background-color: #ccc;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+    }
+    .step i {
+      position: relative;
+      z-index: 1;
+      font-size: 18px;
+      background: white;
+      padding: 8px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+    }
+    .step.active i {
+      background-color: #0052D4;
+      color: white;
+      border-color: #0052D4;
+    }
+    #noResult {
+      margin-top: 20px;
+      color: red;
+      font-weight: bold;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">ITEMS Tracking Dashboard</div>
+
+    <!-- Search Section -->
+    <div>
+      <h3 style="color:#0052D4;">Track Your Requisition</h3>
+      <p>Enter your <strong>Employee Name</strong>, <strong>Department</strong>, and <strong>Request Date</strong> to check the status:</p>
+      <div class="form-group">
+        <input type="text" id="searchInput" placeholder="e.g. Mahi Sharma or 4ITSFF01" required />
+        <select id="departmentInput" required>
+          <option value="">Select Department</option>
+          <option value="IT">IT</option>
+          <option value="HR">HR</option>
+          <option value="Finance">Finance</option>
+          <option value="Production">Production</option>
+        </select>
+        <input type="date" id="dateInput" required />
+      </div>
+      <div class="btn-group">
+        <button id="checkBtn"><i class="fas fa-search"></i> Check Status</button>
+        <button id="resetBtn"><i class="fas fa-undo"></i> Reset</button>
+      </div>
+      <div id="noResult">No matching requisition found.</div>
+    </div>
+
+    <!-- Card Template -->
+    <div class="card" data-name="mahi sharma" data-pr="4ITSFF01" data-department="IT" data-date="2025-07-24">
+      <h3><i class="fas fa-file-alt"></i> PR No: 4ITSFF01</h3>
+      <p><strong>Employee Name:</strong> Mahi Sharma</p>
+      <p><strong>Department:</strong> IT</p>
+      <p><strong>Request Date:</strong> 2025-07-24</p>
+      <p><strong>Current Status:</strong> <span class="badge approved">Approved</span></p>
+
+      <div class="status-line">
+        <div class="step active"><i class="fas fa-check-circle"></i><br>Submitted</div>
+        <div class="step active"><i class="fas fa-user-check"></i><br>Approved</div>
+        <div class="step"><i class="fas fa-truck"></i><br>Ordered</div>
+        <div class="step"><i class="fas fa-box-open"></i><br>Ready</div>
+        <div class="step"><i class="fas fa-handshake"></i><br>Collected</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const checkBtn = document.getElementById("checkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    checkBtn.addEventListener("click", function () {
+      const nameQuery = document.getElementById("searchInput").value.toLowerCase().trim();
+      const department = document.getElementById("departmentInput").value.trim();
+      const date = document.getElementById("dateInput").value.trim();
+
+      const cards = document.querySelectorAll(".card");
+      let found = false;
+
+      if (!nameQuery || !department || !date) {
+        alert("Please fill all fields (Name/PR, Department, and Request Date).");
+        return;
+      }
+
+      cards.forEach(card => {
+        const name = card.getAttribute("data-name");
+        const pr = card.getAttribute("data-pr");
+        const dept = card.getAttribute("data-department");
+        const reqDate = card.getAttribute("data-date");
+
+        const match = (name.includes(nameQuery) || pr.includes(nameQuery)) &&
+                      department === dept &&
+                      date === reqDate;
+
+        card.style.display = match ? "block" : "none";
+        if (match) found = true;
+      });
+
+      document.getElementById("noResult").style.display = found ? "none" : "block";
+    });
+
+    resetBtn.addEventListener("click", function () {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("departmentInput").value = "";
+      document.getElementById("dateInput").value = "";
+      document.getElementById("noResult").style.display = "none";
+
+      document.querySelectorAll(".card").forEach(card => {
+        card.style.display = "block";
+      });
+    });
+
+    checkBtn.addEventListener("click", async function () {
+  const nameQuery = document.getElementById("searchInput").value.trim();
+  const department = document.getElementById("departmentInput").value.trim();
+  const date = document.getElementById("dateInput").value.trim();
+
+  if (!nameQuery || !department || !date) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/check_status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        search: nameQuery.toLowerCase(),
+        department: department,
+        date: date
+      })
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+      // Populate card dynamically
+      document.querySelector(".card").innerHTML = `
+        <h3><i class="fas fa-file-alt"></i> PR No: ${result.pr_no}</h3>
+        <p><strong>Employee Name:</strong> ${result.name}</p>
+        <p><strong>Department:</strong> ${result.department}</p>
+        <p><strong>Request Date:</strong> ${result.date}</p>
+        <p><strong>Current Status:</strong> <span class="badge ${result.status.toLowerCase()}">${result.status}</span></p>
+        <div class="status-line">
+          <div class="step ${result.activeSteps.includes('submitted') ? 'active' : ''}"><i class="fas fa-check-circle"></i><br>Submitted</div>
+          <div class="step ${result.activeSteps.includes('approved') ? 'active' : ''}"><i class="fas fa-user-check"></i><br>Approved</div>
+          <div class="step ${result.activeSteps.includes('ordered') ? 'active' : ''}"><i class="fas fa-truck"></i><br>Ordered</div>
+          <div class="step ${result.activeSteps.includes('ready') ? 'active' : ''}"><i class="fas fa-box-open"></i><br>Ready</div>
+          <div class="step ${result.activeSteps.includes('collected') ? 'active' : ''}"><i class="fas fa-handshake"></i><br>Collected</div>
+        </div>
+      `;
+      document.querySelector(".card").style.display = "block";
+      document.getElementById("noResult").style.display = "none";
+    } else {
+      document.querySelector(".card").style.display = "none";
+      document.getElementById("noResult").style.display = "block";
+    }
+  } catch (err) {
+    console.error("Error:", err);
+    alert("Something went wrong.");
+  }
+});
+
+  </script>
+</body>
+</html>

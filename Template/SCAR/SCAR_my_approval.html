@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Approvals</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+body{
+    font-family:'Segoe UI';
+    background:#f4f6f9;
+    margin:0;
+}
+
+/* HEADER */
+.header{
+    background:#0052D4;
+    color:#fff;
+    padding:20px;
+    text-align:center;
+    position:relative;
+}
+
+.header h1{margin:0;}
+
+.back-btn{
+    position:absolute;
+    left:20px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:18px;
+    cursor:pointer;
+    background:rgba(255,255,255,0.2);
+    padding:8px 12px;
+    border-radius:50%;
+}
+
+.back-btn:hover{
+    background:#fff;
+    color:#0052D4;
+}
+
+/* SEARCH */
+.search-box{
+    max-width:600px;
+    margin:20px auto;
+    display:flex;
+    background:#fff;
+    border-radius:30px;
+    padding:10px 15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.search-box input{
+    border:none;
+    outline:none;
+    flex:1;
+    font-size:15px;
+}
+
+/* FILTER TABS */
+.tabs{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+.tab{
+    padding:8px 15px;
+    border-radius:20px;
+    background:#ddd;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.tab.active{
+    background:#0052D4;
+    color:#fff;
+}
+
+/* SECTION */
+.section{
+    max-width:1100px;
+    margin:20px auto;
+}
+
+.container{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+/* CARD */
+.card{
+    width:300px;
+    background:#fff;
+    border-radius:12px;
+    padding:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+/* STATUS */
+.badge{
+    float:right;
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+    color:#fff;
+}
+
+.pending{background:#f59e0b;}
+.approved{background:#16a34a;}
+.rejected{background:#dc2626;}
+.verified{background:#2563eb;}
+
+.card h3{
+    margin:5px 0;
+    color:#0052D4;
+}
+
+.card p{
+    font-size:14px;
+    color:#555;
+}
+
+/* BUTTON */
+.view-btn{
+    margin-top:10px;
+    padding:8px;
+    width:100%;
+    border:none;
+    border-radius:8px;
+    background:#0052D4;
+    color:#fff;
+    cursor:pointer;
+}
+
+.view-btn:hover{
+    background:#003f9e;
+}
+
+/* EMPTY */
+.empty{
+    text-align:center;
+    margin-top:50px;
+    color:#777;
+}
+
+/* HIGHLIGHT */
+.highlight{
+    background:yellow;
+    color:#000;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="back-btn" onclick="goBack()">
+        <i class="fa fa-arrow-left"></i>
+    </div>
+    <h1><i class="fa fa-inbox"></i> My Approval Inbox</h1>
+</div>
+
+<div class="search-box">
+    <i class="fa fa-search"></i>
+    <input type="text" id="search" placeholder="Search..." onkeyup="renderCards()">
+</div>
+
+<!-- FILTER -->
+<div class="tabs">
+    <div class="tab active" onclick="setFilter('All', this)">All</div>
+    <div class="tab" onclick="setFilter('Pending', this)">Pending</div>
+    <div class="tab" onclick="setFilter('Approved', this)">Approved</div>
+    <div class="tab" onclick="setFilter('Rejected', this)">Rejected</div>
+    <div class="tab" onclick="setFilter('Verified', this)">Verified</div>
+</div>
+
+<div class="section">
+    <h2>Requests</h2>
+    <div id="cards" class="container"></div>
+</div>
+
+<div id="empty" class="empty"></div>
+
+<script>
+
+let allData = [];
+let currentFilter = "All";
+
+async function loadData(){
+    const res = await fetch("/api/scar/my-approvals-cards");
+    const data = await res.json();
+
+    allData = data.approvals;
+    renderCards();
+}
+
+function setFilter(status, el){
+    currentFilter = status;
+
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+
+    renderCards();
+}
+
+/* 🔥 Highlight function */
+function highlightText(text, search){
+    if(!search) return text;
+
+    const regex = new RegExp(`(${search})`, "gi");
+    return text.replace(regex, `<span class="highlight">$1</span>`);
+}
+
+function renderCards(){
+
+    const container = document.getElementById("cards");
+    const empty = document.getElementById("empty");
+    const search = document.getElementById("search").value.toLowerCase();
+
+    container.innerHTML="";
+    empty.innerHTML="";
+
+    let filtered = allData.filter(item => {
+
+        let matchStatus = currentFilter === "All" || item.status === currentFilter;
+
+        let matchSearch =
+            (item.scar_id + "").includes(search) ||
+            (item.subject || "").toLowerCase().includes(search) ||
+            (item.message || "").toLowerCase().includes(search);
+
+        return matchStatus && matchSearch;
+    });
+
+    if(filtered.length === 0){
+        empty.innerHTML = "<h3>No requests found</h3>";
+        return;
+    }
+
+    filtered.sort((a,b)=> new Date(b.date) - new Date(a.date));
+
+    filtered.forEach(item => {
+
+        let statusClass = (item.status || "Pending").toLowerCase();
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="badge ${statusClass}">${item.status || "Pending"}</div>
+
+            <h3>${item.type || "Request"} ${item.scar_id}</h3>
+
+            <p><b>${highlightText(item.subject || "New Request", search)}</b></p>
+
+            <p>${highlightText(item.message || "", search)}</p>
+
+            <p><b>Date:</b> ${item.date}</p>
+
+            <button class="view-btn" onclick="openLink('${item.action_url}')">
+                <i class="fa fa-eye"></i> View Details
+            </button>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+function openLink(url){
+    window.open(url, "_blank");
+}
+
+function goBack(){
+    window.history.back();
+}
+
+loadData();
+setInterval(loadData,30000);
+
+</script>
+
+</body>
+</html>

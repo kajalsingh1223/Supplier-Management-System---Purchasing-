@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SCAR Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:"Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background:#f3f7fd;
+  display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  height:100vh;
+  background:linear-gradient(180deg,#0052D4,#4364F7,#6FB1FC);
+  color:#fff;
+  position:fixed;
+  padding-top:20px;
+  box-shadow:2px 0 12px rgba(0,0,0,0.15);
+}
+.sidebar h2{
+  text-align:center;
+  color:#FFD700;
+  margin-bottom:30px;
+}
+.sidebar ul{list-style:none;padding:0;margin:0;}
+.sidebar ul li{
+  padding:12px 18px;
+  display:flex;
+  align-items:center;
+  cursor:pointer;
+  border-bottom:1px solid rgba(255,255,255,0.15);
+}
+.sidebar ul li:hover{
+  background:rgba(255,255,255,0.15);
+  padding-left:26px;
+}
+.sidebar ul li i{
+  margin-right:10px;
+  color:#FFD700;
+}
+
+/* MAIN */
+.main{
+  margin-left:240px;
+  padding:15px;
+  flex:1;
+}
+
+/* HEADER */
+.header{
+  margin-bottom:15px;
+}
+
+
+.header-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* BACK BUTTON */
+.back-in-header{
+  background:linear-gradient(135deg,#4facfe,#00f2fe);
+  border:none;
+  border-radius:50%;
+  width:40px;
+  height:40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:18px;
+  cursor:pointer;
+  transition:0.3s;
+  flex-shrink:0;
+}
+.back-in-header:hover{
+  transform:scale(1.1);
+  box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* HEADER TITLE */
+.header-title{
+  flex:1;
+  margin:0;
+  font-size:20px;
+  color:#003C8F;
+}
+
+/* KPI */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:#fff;
+  border-radius:10px;
+  padding:15px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.1);
+  border-left:5px solid transparent;
+}
+
+.card h3{
+  font-size:15px;
+  margin-bottom:8px;
+}
+
+.value{
+  font-size:22px;
+  font-weight:bold;
+}
+
+/* STATUS COLORS */
+.open{border-color:#0052D4;color:#0052D4;}
+.progress{border-color:#F39C12;color:#F39C12;}
+.closed{border-color:#2ECC71;color:#2ECC71;}
+.overdue{border-color:#E74C3C;color:#E74C3C;}
+
+/* GRAPH */
+.chart-box{max-width:420px;margin:auto;}
+canvas{max-height:170px!important;}
+
+.sidebar ul li{
+  transition:0.3s;
+}
+.sidebar ul li:hover{
+  background:rgba(255,255,255,0.2);
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>SCAR</h2>
+  <ul>
+    <li><i class="fas fa-home"></i> Dashboard</li>
+  <li onclick="window.location.href='/scar_form'">
+  <i class="fas fa-clipboard-check"></i> New SCAR
+</li>
+
+
+    <li onclick="window.location.href='/scar_masterlist_page'">
+    <i class="fas fa-table"></i> Masterlist
+  </li>
+    <li onclick="window.location.href='/scar/my-approval'">
+  <i class="fas fa-user-check"></i> My Approvals
+</li>
+
+  </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HEADER -->
+<div class="header">
+  <div style="display:flex; align-items:center; gap:10px;">
+
+    <!-- Back Arrow -->
+    <button class="back-in-header" onclick="window.location.href='/dashboard'">
+      <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <!-- SINGLE HEADER BOX -->
+    <div style="
+      flex:1;
+      background:#d9e6fd;
+      padding:12px 18px;
+      border-radius:10px;
+      border-left:5px solid #0052D4;
+      box-shadow:0 4px 10px rgba(0,0,0,0.08);
+      display:grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items:center;
+    ">
+
+      <!-- spacer -->
+      <div></div>
+
+      <!-- CENTER TITLE -->
+      <h1 style="
+        margin:0;
+        font-size:20px;
+        color:#003C8F;
+        text-align:center;
+      ">
+        Supplier Corrective Action Request (SCAR)
+      </h1>
+
+      <!-- RIGHT ICON -->
+      <!-- <i class="fas fa-clipboard-list"
+         style="color:#0052D4;font-size:20px; justify-self:end;">
+      </i> -->
+
+    </div>
+
+  </div>
+</div>
+
+<!-- KPI -->
+<div class="grid">
+  <div class="card open">
+    <h3><i class="fas fa-folder-open"></i> Open</h3>
+    <div class="value" id="openCount">0</div>
+  </div>
+
+  <div class="card progress">
+    <h3><i class="fas fa-spinner"></i> In Progress</h3>
+    <div class="value" id="progressCount">0</div>
+  </div>
+
+  <div class="card closed">
+    <h3><i class="fas fa-check-circle"></i> Closed</h3>
+    <div class="value" id="closedCount">0</div>
+  </div>
+
+  <div class="card overdue">
+    <h3><i class="fas fa-exclamation-triangle"></i> Overdue</h3>
+    <div class="value" id="overdueCount">0</div>
+  </div>
+</div>
+
+
+<!-- GRAPH -->
+<div class="card" style="margin-top:15px;">
+ <h3 style="
+  color:#0052D4;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:600;
+">
+  <i class="fas fa-chart-pie"></i>
+  SCAR Status Summary
+</h3>
+
+  <div class="chart-box">
+    <canvas id="scarChart"></canvas>
+  </div>
+</div>
+
+</div>
+
+<script>
+fetch("/api/scar/dashboard")
+  .then(res => res.json())
+  .then(data => {
+
+    // KPI counts
+    document.getElementById("openCount").innerText = data.open;
+    document.getElementById("progressCount").innerText = data.progress;
+    document.getElementById("closedCount").innerText = data.closed;
+    document.getElementById("overdueCount").innerText = data.overdue;
+
+    // 🔹 Create chart AFTER data is available
+    const ctx = document.getElementById("scarChart").getContext("2d");
+
+    new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: ["Open", "In Progress", "Closed", "Overdue"],
+        datasets: [{
+          data: [
+            data.open,
+            data.progress,
+            data.closed,
+            data.overdue
+          ],
+          backgroundColor: [
+            "#0052D4",
+            "#F39C12",
+            "#2ECC71",
+            "#E74C3C"
+          ],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        cutout: "60%",
+        plugins: {
+          legend: {
+            position: "bottom"
+          }
+        }
+      }
+    });
+  })
+  .catch(err => console.error("Dashboard error:", err));
+</script>
+
+
+
+</body>
+</html>

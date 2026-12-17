@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>NC Details</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#eef3f9;
+    padding:20px;
+    color:#1e293b;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+}
+
+/* ================= HEADER ================= */
+
+.top-header{
+    background:linear-gradient(135deg,#1e3a8a,#2563eb);
+    padding:18px 24px;
+    border-radius:18px;
+    margin-bottom:24px;
+    position:relative;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
+
+.header-flex{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+}
+
+.header-content{
+    text-align:center;
+}
+
+.header-content h1{
+    color:#fff;
+    font-size:24px;
+    font-weight:700;
+}
+
+.header-content p{
+    color:#dbeafe;
+    font-size:13px;
+    margin-top:5px;
+}
+
+/* ================= BACK BUTTON ================= */
+
+.back-btn{
+    position:absolute;
+    left:0;
+    width:44px;
+    height:44px;
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,0.16);
+    color:#fff;
+    cursor:pointer;
+    font-size:15px;
+    transition:0.25s;
+}
+
+.back-btn:hover{
+    background:rgba(255,255,255,0.24);
+    transform:translateY(-2px);
+}
+
+/* ================= CARD ================= */
+
+.card{
+    background:#fff;
+    border-radius:18px;
+    padding:24px;
+    box-shadow:0 4px 14px rgba(15,23,42,0.06);
+}
+
+/* ================= GRID ================= */
+
+.details-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+}
+
+.detail-box{
+    background:#f8fbff;
+    border:1px solid #e2e8f0;
+    border-radius:14px;
+    padding:18px;
+}
+
+.full-width{
+    grid-column:1 / -1;
+}
+
+.detail-box label{
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    color:#2563eb;
+    margin-bottom:10px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+}
+
+.detail-value{
+    font-size:14px;
+    color:#334155;
+    line-height:1.6;
+    word-break:break-word;
+}
+
+/* ================= BADGES ================= */
+
+.badge{
+    padding:7px 14px;
+    border-radius:30px;
+    font-size:11px;
+    font-weight:700;
+    display:inline-block;
+}
+
+.pending{
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.closed{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.verified{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.rejected{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+/* ================= ACTION BUTTONS ================= */
+
+.action-btn{
+    border:none;
+    padding:10px 16px;
+    border-radius:10px;
+    color:#fff;
+    cursor:pointer;
+    font-size:12px;
+    font-weight:600;
+    transition:0.25s;
+}
+
+.action-btn:hover{
+    transform:translateY(-2px);
+}
+
+.approve-btn{
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+}
+
+.reject-btn{
+    background:linear-gradient(135deg,#dc2626,#ef4444);
+}
+
+/* ================= REJECT REASON ================= */
+
+.reject-reason-box{
+    margin-top:14px;
+    padding:14px;
+    background:#fff1f2;
+    border:1px solid #fecdd3;
+    border-radius:12px;
+    color:#991b1b;
+    font-size:13px;
+    line-height:1.5;
+}
+
+/* ================= POPUP ================= */
+
+.popup-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.45);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.popup-box{
+    width:420px;
+    background:#fff;
+    border-radius:18px;
+    padding:24px;
+    animation:popupShow 0.25s ease;
+}
+
+@keyframes popupShow{
+
+    from{
+        transform:translateY(10px);
+        opacity:0;
+    }
+
+    to{
+        transform:translateY(0);
+        opacity:1;
+    }
+
+}
+
+.popup-box h3{
+    margin-bottom:14px;
+    color:#0f172a;
+}
+
+.popup-box textarea{
+    width:100%;
+    height:120px;
+    border:1px solid #dbe4f0;
+    border-radius:12px;
+    padding:12px;
+    resize:none;
+    outline:none;
+    font-family:'Segoe UI';
+}
+
+.popup-actions{
+    margin-top:16px;
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+
+    .details-grid{
+        grid-template-columns:1fr;
+    }
+
+    .header-content h1{
+        font-size:20px;
+    }
+
+}
+
+/* ================= AUDIT ID HIGHLIGHT ================= */
+
+.audit-highlight-box{
+    border:1.5px solid #bfdbfe;
+    background:linear-gradient(135deg,#eff6ff,#f8fbff);
+    position:relative;
+    overflow:hidden;
+}
+
+.audit-highlight-box::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    width:5px;
+    height:100%;
+    background:#2563eb;
+}
+
+.audit-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+
+    padding:10px 16px;
+
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+    color:#fff;
+
+    text-decoration:none;
+    border-radius:12px;
+
+    font-weight:700;
+    font-size:15px;
+
+    transition:0.25s;
+
+    box-shadow:0 4px 12px rgba(37,99,235,0.18);
+}
+
+.audit-link:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(37,99,235,0.25);
+}
+
+.audit-helper-text{
+    margin-top:10px;
+    font-size:12px;
+    color:#64748b;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="top-header">
+
+        <div class="header-flex">
+
+            <button class="back-btn"
+            onclick="history.back()">
+
+                <i class="fas fa-arrow-left"></i>
+
+            </button>
+
+            <div class="header-content">
+
+                <h1>
+                    <i class="fas fa-shield-halved"></i>
+                    Non-Conformance Details
+                </h1>
+
+                <p>
+                    Detailed supplier audit non-conformance information
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= CARD ================= -->
+
+    <div class="card">
+
+        <div class="details-grid">
+
+           <div class="detail-box audit-highlight-box">
+
+    <label>
+        <i class="fas fa-id-badge"></i>
+        Audit ID
+    </label>
+
+    <div class="detail-value">
+
+        <a href="/supplier_corrective_action/{{ nc.audit_id }}/{{ nc.nc_id }}"
+        class="audit-link">
+
+            <i class="fas fa-arrow-up-right-from-square"></i>
+
+            {{ nc.audit_id }}
+
+        </a>
+
+    </div>
+
+    <div class="audit-helper-text">
+
+        Click Audit ID to open Corrective Action
+
+    </div>
+
+</div>
+
+            <div class="detail-box">
+
+                <label>NC ID</label>
+
+                <div class="detail-value">
+                    {{ nc.nc_id }}
+                </div>
+
+            </div>
+
+            <div class="detail-box">
+
+                <label>NC Owner</label>
+
+                <div class="detail-value">
+                    {{ nc.nc_owner }}
+                </div>
+
+            </div>
+
+            <div class="detail-box">
+
+                <label>Created At</label>
+
+                <div class="detail-value">
+                    {{ nc.created_at }}
+                </div>
+
+            </div>
+
+            <!-- FINDING STATUS -->
+
+            <div class="detail-box">
+
+                <label>Finding Status</label>
+
+                <div class="detail-value">
+
+                    <span class="badge {{ nc.finding_status.lower() }}">
+
+                        {{ nc.finding_status }}
+
+                    </span>
+
+                    <div style="
+                    margin-top:14px;
+                    display:flex;
+                    gap:10px;
+                    flex-wrap:wrap;">
+
+                        <button class="action-btn approve-btn"
+                        onclick="updateStatus(
+                        'finding',
+                        'Closed'
+                        )">
+
+                            <i class="fas fa-check"></i>
+                            Approve
+
+                        </button>
+
+                        <button class="action-btn reject-btn"
+                        onclick="openRejectPopup('finding')">
+
+                            <i class="fas fa-times"></i>
+                            Reject
+
+                        </button>
+
+                    </div>
+
+                    {% if nc.finding_reject_reason %}
+
+                    <div class="reject-reason-box">
+
+                        <b>Reject Reason:</b><br>
+
+                        {{ nc.finding_reject_reason }}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- VERIFICATION STATUS -->
+
+            <div class="detail-box">
+
+                <label>Verification Status</label>
+
+                <div class="detail-value">
+
+                    <span class="badge {{ nc.verification_status.lower() }}">
+
+                        {{ nc.verification_status }}
+
+                    </span>
+
+                    <div style="
+                    margin-top:14px;
+                    display:flex;
+                    gap:10px;
+                    flex-wrap:wrap;">
+
+                        <button class="action-btn approve-btn"
+                        onclick="updateStatus(
+                        'verification',
+                        'Verified'
+                        )">
+
+                            <i class="fas fa-check"></i>
+                            Approve
+
+                        </button>
+
+                        <button class="action-btn reject-btn"
+                        onclick="openRejectPopup('verification')">
+
+                            <i class="fas fa-times"></i>
+                            Reject
+
+                        </button>
+
+                    </div>
+
+                    {% if nc.verification_reject_reason %}
+
+                    <div class="reject-reason-box">
+
+                        <b>Reject Reason:</b><br>
+
+                        {{ nc.verification_reject_reason }}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="detail-box full-width">
+
+                <label>Non-Conformance Description</label>
+
+                <div class="detail-value">
+                    {{ nc.nc_description }}
+                </div>
+
+            </div>
+
+            <div class="detail-box full-width">
+
+                <label>Technical Root Cause</label>
+
+                <div class="detail-value">
+                    {{ nc.technical_root_cause or 'N/A' }}
+                </div>
+
+            </div>
+
+            <div class="detail-box full-width">
+
+                <label>Systematic Root Cause</label>
+
+                <div class="detail-value">
+                    {{ nc.systematic_root_cause or 'N/A' }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= REJECT POPUP ================= -->
+
+<div class="popup-overlay"
+id="rejectPopup">
+
+    <div class="popup-box">
+
+        <h3>
+            Enter Reject Reason
+        </h3>
+
+        <textarea id="rejectReason"
+        placeholder="Write reject reason here..."></textarea>
+
+        <div class="popup-actions">
+
+            <button class="action-btn reject-btn"
+            onclick="submitReject()">
+
+                Submit
+
+            </button>
+
+            <button class="action-btn approve-btn"
+            onclick="closePopup()">
+
+                Cancel
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+let rejectType = "";
+
+/* ================= OPEN POPUP ================= */
+
+function openRejectPopup(type){
+
+    rejectType = type;
+
+    document.getElementById(
+    "rejectPopup").style.display = "flex";
+
+}
+
+/* ================= CLOSE ================= */
+
+function closePopup(){
+
+    document.getElementById(
+    "rejectPopup").style.display = "none";
+
+}
+
+/* ================= APPROVE ================= */
+
+async function updateStatus(type,status){
+
+    const res = await fetch(
+    "/update_nc_status",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            id:"{{ nc.id }}",
+            type:type,
+            status:status,
+            reason:""
+
+        })
+
+    });
+
+    const data = await res.json();
+
+    if(data.success){
+
+        location.reload();
+
+    }else{
+
+        alert("Update Failed");
+
+    }
+
+}
+
+/* ================= REJECT ================= */
+
+async function submitReject(){
+
+    const reason =
+    document.getElementById(
+    "rejectReason").value;
+
+    if(reason.trim() === ""){
+
+        alert("Please enter reject reason");
+        return;
+
+    }
+
+    const res = await fetch(
+    "/update_nc_status",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            id:"{{ nc.id }}",
+            type:rejectType,
+            status:"Rejected",
+            reason:reason
+
+        })
+
+    });
+
+    const data = await res.json();
+
+    if(data.success){
+
+        location.reload();
+
+    }else{
+
+        alert("Update Failed");
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

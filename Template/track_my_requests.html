@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track My Requests | Smart Purchasing System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+ * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: #f3f7fd;
+    color: #333;
+  }
+
+  @keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+  @keyframes zoomIn { from {opacity:0; transform:scale(0.95);} to {opacity:1; transform:scale(1);} }
+  @keyframes slideIn { from {opacity:0; transform:translateX(-15px);} to {opacity:1; transform:translateX(0);} }
+  @keyframes pulse { 50% { transform:scale(1.15); } }
+  @keyframes float { 50% { transform:translateY(-8px); } }
+
+  /* ================= TOP NAVBAR ================= */
+  .navbar {
+    background: linear-gradient(120deg, #0052D4, #4364F7, #6FB1FC);
+    color: #fff;
+    padding: 18px 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .navbar .back-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.3s ease, background 0.3s ease;
+    flex-shrink: 0;
+  }
+  .navbar .back-btn:hover { transform: scale(1.08); background: rgba(255,255,255,0.28); }
+
+  .navbar h1 {
+    font-size: 21px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .navbar h1 i { color: #FFD700; }
+
+  .navbar .who {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 500;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 16px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .navbar .who i { color: #FFD700; }
+
+  /* ================= MAIN ================= */
+  .main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 25px 60px;
+    animation: fadeIn 0.7s ease-in-out;
+  }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:15px; }
+
+  .card {
+    background:#fff;
+    border:1px solid #c9d6f7;
+    border-radius:10px;
+    padding:18px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: zoomIn 0.5s ease both;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow:0 6px 14px rgba(0,0,0,0.15); }
+
+  .card h3 { font-size:14px; margin-bottom:8px; display:flex; align-items:center; color:#003C8F; }
+  .card h3 i { margin-right:6px; color:#FFD700; }
+  .card .value { font-size: 26px; font-weight:bold; color:#0052D4; }
+  .card .label { font-size:13px; color:#666; margin-top:2px; }
+
+  .filters {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin: 22px 0 20px;
+    background:#fff;
+    border:1px solid #c9d6f7;
+    border-radius:10px;
+    padding:14px 16px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.06);
+  }
+  .filters input, .filters select {
+    font-family:inherit;
+    font-size:14px;
+    padding:10px 14px;
+    border-radius:8px;
+    border:1px solid #c9d6f7;
+    background:#f8faff;
+    color:#333;
+  }
+  .filters input { flex:1; min-width:220px; }
+  .filters input:focus, .filters select:focus { outline:2px solid #4364F7; outline-offset:1px; }
+
+  .request-card {
+    background:#fff;
+    border:1px solid #c9d6f7;
+    border-left:5px solid #0052D4;
+    border-radius:10px;
+    margin-bottom:22px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.1);
+    animation: slideIn 0.45s ease both;
+    overflow:hidden;
+  }
+  .request-card[data-module="IT Asset"] { border-left-color:#FF8C00; }
+
+  .card-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    padding:18px 20px;
+    background:#f8faff;
+    border-bottom:1px solid #eef2fb;
+  }
+
+  .card-header h2 { font-size:17px; color:#003C8F; display:flex; align-items:center; gap:8px; }
+  .card-header h2 i { color:#0052D4; }
+  .request-card[data-module="IT Asset"] .card-header h2 i { color:#FF8C00; }
+
+  .module-chip {
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:20px;
+    background:#d9e6fd;
+    color:#0052D4;
+  }
+  .request-card[data-module="IT Asset"] .module-chip { background:#ffe9cc; color:#FF8C00; }
+
+  .meta-line { font-size:13px; color:#666; margin-top:6px; }
+  .meta-line b { color:#333; }
+
+  .badge {
+    padding:8px 18px;
+    border-radius:30px;
+    color:#fff;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .badge.pending { background: linear-gradient(135deg,#FF8C00,#FFB347); }
+  .badge.approved { background: linear-gradient(135deg,#16A34A,#4ADE80); }
+  .badge.completed { background: linear-gradient(135deg,#16A34A,#4ADE80); }
+  .badge.rejected { background: linear-gradient(135deg,#DC143C,#FF4B5C); }
+
+  .timeline { margin:20px 20px 0; padding-top:6px; position:relative; }
+  .timeline:before {
+    content:"";
+    position:absolute;
+    left:17px;
+    top:6px;
+    height:calc(100% - 12px);
+    width:3px;
+    background:#d9e6fd;
+    border-radius:3px;
+  }
+  .timeline-item { position:relative; padding-left:50px; margin-bottom:22px; }
+  .timeline-item:last-child { margin-bottom:6px; }
+
+  .circle {
+    position:absolute; left:0; top:0;
+    width:36px; height:36px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:#cbd5e1; color:#fff; font-size:13px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.12);
+  }
+  .timeline-item.done .circle { background: linear-gradient(135deg,#16A34A,#4ADE80); }
+  .timeline-item.active .circle { background: linear-gradient(135deg,#FF8C00,#FFB347); animation:pulse 1.5s infinite; }
+  .timeline-item.failed .circle { background: linear-gradient(135deg,#DC143C,#FF4B5C); }
+
+  .timeline-item h4 { font-size:14.5px; color:#003C8F; }
+  .timeline-item p { font-size:13px; color:#666; margin-top:2px; }
+  .timeline-item small { font-size:12px; color:#888; }
+
+  .section-label {
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:700;
+    color:#0052D4;
+    margin:22px 20px 0;
+    display:block;
+  }
+  table { width:calc(100% - 40px); border-collapse:collapse; margin:12px 20px 20px; font-size:13.5px; }
+  th { background:#eef2fb; color:#003C8F; font-size:11.5px; text-transform:uppercase; letter-spacing:.03em; }
+  td, th { padding:11px 13px; border-bottom:1px solid #eef2fb; text-align:left; }
+  tr:last-child td { border-bottom:none; }
+
+  .reject-box, .po-box {
+    margin:16px 20px 20px;
+    padding:15px 18px;
+    border-radius:10px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+  }
+  .reject-box { background:#fde8ea; border-left:5px solid #DC143C; }
+  .po-box { background:#e6f4ea; border-left:5px solid #16A34A; }
+  .reject-box i { color:#DC143C; font-size:18px; margin-top:2px; }
+  .po-box i { color:#16A34A; font-size:18px; margin-top:2px; }
+  .reject-box h3, .po-box h3 { font-size:14px; color:#333; margin-bottom:4px; }
+  .reject-box p, .po-box p { font-size:13.5px; color:#555; }
+  .po-box b { color:#166534; }
+
+  .empty {
+    background:#fff;
+    max-width:540px;
+    margin:70px auto;
+    padding:50px 40px;
+    border-radius:14px;
+    text-align:center;
+    border:1px solid #c9d6f7;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  }
+  .empty i { font-size:64px; color:#0052D4; animation:float 2s infinite; }
+  .empty h2 { color:#003C8F; margin:18px 0 10px; font-size:22px; }
+  .empty p { color:#666; font-size:14px; line-height:1.6; }
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    margin:20px 6px 0;
+    padding:12px 22px;
+    background: linear-gradient(135deg,#0052D4,#4364F7);
+    color:#fff;
+    border-radius:8px;
+    text-decoration:none;
+    font-size:14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,0.18); }
+
+  @media(max-width:700px){
+    .main { padding: 20px 16px 40px; }
+  }
+
+  @keyframes filterFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.card {
+    cursor: pointer;
+}
+
+.card.active {
+    background: linear-gradient(135deg,#0052D4,#4364F7);
+    color: #fff;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,82,212,.25);
+}
+
+.card.active h3,
+.card.active .value,
+.card.active .label {
+    color: #fff;
+}
+
+.card.active h3 i {
+    color: #FFD700;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+  <button class="back-btn" onclick="window.location.href='/Dashboard'"><i class="fas fa-arrow-left"></i></button>
+  <h1><i class="fas fa-route"></i>Track My Requests</h1>
+  <span class="who"><i class="fas fa-user"></i>{{employee_name}}</span>
+</div>
+
+<div class="main">
+
+  <div class="grid">
+    <div class="card" id="card-total">
+      <h3><i class="fas fa-folder"></i>Total Requests</h3>
+      <p class="value">{{total_requests}}</p>
+      <p class="label">All requests filed</p>
+    </div>
+    <div class="card" id="card-purchase">
+      <h3><i class="fas fa-cart-shopping"></i>Purchase</h3>
+      <p class="value">{{purchase_count}}</p>
+      <p class="label">Requisitions filed</p>
+    </div>
+    <div class="card" id="card-it">
+      <h3><i class="fas fa-computer"></i>IT Asset</h3>
+      <p class="value">{{asset_count}}</p>
+      <p class="label">Asset requests filed</p>
+    </div>
+    <div class="card" id="card-pending">
+      <h3><i class="fas fa-clock"></i>Pending</h3>
+      <p class="value">{{pending_count}}</p>
+      <p class="label">Awaiting action</p>
+    </div>
+  </div>
+
+  <div class="filters">
+    <input id="search" placeholder="Search request no...">
+    <select id="module">
+      <option value="">All Module</option>
+      <option>Purchase</option>
+      <option>IT Asset</option>
+    </select>
+    <select id="status">
+      <option value="">All Status</option>
+      <option>Pending</option>
+      <option>Approved</option>
+      <option>Rejected</option>
+      <option>Completed</option>
+    </select>
+  </div>
+
+  {% if requests|length == 0 %}
+  <div class="empty">
+    <i class="fa-solid fa-folder-open"></i>
+    <h2>No requests found</h2>
+    <p>You have not submitted any Purchase Requisition or IT Asset Request yet.<br>Once you create a request, complete approval tracking will appear here.</p>
+    <a href="/pr" class="btn"><i class="fa fa-plus"></i>Create Purchase Request</a>
+    <a href="/Ne" class="btn"><i class="fa fa-desktop"></i>Create IT Asset Request</a>
+  </div>
+  {% endif %}
+
+  {% for req in requests %}
+  <div class="request-card"
+      data-module="{{req.module}}"
+      data-status="{{req.status}}"
+      data-completed="{{ 'yes' if req.po_number else 'no' }}">
+
+    <div class="card-header">
+      <div>
+        <h2><i class="fa fa-file-lines"></i>{{req.document}}</h2>
+        <div style="margin-top:6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="module-chip">{{req.module}}</span>
+          <span class="meta-line">{{req.department}}</span>
+        </div>
+        <p class="meta-line">Requested by <b>{{req.requested_by}}</b></p>
+      </div>
+
+      <span class="badge
+        {% if req.status.lower()=='approved' %}approved
+        {% elif req.status.lower()=='rejected' %}rejected
+        {% elif req.status.lower()=='completed' %}completed
+        {% else %}pending
+        {% endif %}
+      ">{{req.status}}</span>
+    </div>
+
+    <div class="timeline">
+      {% for step in req.timeline %}
+      <div class="timeline-item
+        {% if step.status|string|lower == 'approved' or step.status|string|lower == 'completed' %}done
+        {% elif step.status|string|lower == 'rejected' %}failed
+        {% elif step.status|string|lower == 'pending' %}active
+        {% endif %}
+      ">
+        <div class="circle">
+          {% if step.status|string|lower == 'approved' or step.status|string|lower == 'completed' %}
+            <i class="fa fa-check"></i>
+          {% elif step.status|string|lower == 'rejected' %}
+            <i class="fa fa-xmark"></i>
+          {% else %}
+            <i class="fa fa-clock"></i>
+          {% endif %}
+        </div>
+        <h4>{{step.title}}</h4>
+        <p>Status: <b>{{step.status}}</b></p>
+            {% if step.person %}
+        <small>
+        {% if step.person_label %}
+            {{ step.person_label }}
+        {% elif step.status|string|lower == "rejected" %}
+            Rejected by
+        {% elif step.status|string|lower == "approved" %}
+            Approved by
+        {% elif step.status|string|lower == "completed" %}
+            Completed by
+        {% else %}
+            Action by
+        {% endif %}
+        {{ step.person }}
+        </small><br>
+        {% endif %}
+        {% if step.date %}<small>{{step.date}}</small>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+  <span class="section-label">Request Details</span>
+
+{% if req.module == "Purchase" %}
+
+<table>
+    <tr>
+        <th>Request No.</th>
+        <td>{{ req.request_no or "-" }}</td>
+
+        <th>Request Date</th>
+        <td>{{ req.request_date or "-" }}</td>
+    </tr>
+
+    <tr>
+        <th>Prepared Date</th>
+        <td>{{ req.prepared_date or "-" }}</td>
+
+        <th>Approval Date</th>
+        <td>{{ req.approval_date or "-" }}</td>
+    </tr>
+
+    <tr>
+        <th>Machine</th>
+        <td>{{ req.machine or "-" }}</td>
+
+        <th>PO Number</th>
+        <td>{{ req.po_number or "-" }}</td>
+    </tr>
+
+    <tr>
+        <th>Quotation</th>
+        <td colspan="3">
+        {% if req.quotation_file %}
+        <a href="/form_uploads/{{ req.quotation_file }}" target="_blank">
+            View File
+        </a>
+        {% else %}
+        -
+        {% endif %}
+        </td>
+    </tr>
+</table>
+
+{% else %}
+
+<table>
+
+    <tr>
+        <th>IT Required ID</th>
+        <td>{{ req.rev_no or "-" }}</td>
+
+        <th>Required Date</th>
+        <td>{{ req.approval_date or "-" }}</td>
+    </tr>
+
+    <tr>
+        <th>Requested Date</th>
+        <td>{{ req.request_date or "-" }}</td>
+
+        <th>Quotation</th>
+        <td>
+        {% if req.quotation_file %}
+        <a href="/form_uploads/{{ req.quotation_file }}" target="_blank">
+            View File
+        </a>
+        {% else %}
+        -
+        {% endif %}
+        </td>
+    </tr>
+
+</table>
+
+    {% endif %}
+
+    {% if req.status|lower == "rejected" and req.reject_reason %}
+    <div class="reject-box">
+        <i class="fa fa-circle-xmark"></i>
+        <div>
+            <h3>Request Rejected</h3>
+            <p>{{req.reject_reason}}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if req.po_number %}
+    <div class="po-box">
+      <i class="fa fa-circle-check"></i>
+      <div><h3>Purchase Order Generated</h3><p>PO Number: <b>{{req.po_number}}</b></p></div>
+    </div>
+    {% endif %}
+
+   <span class="section-label">Requested Items</span>
+
+{% if req.module == "Purchase" %}
+
+<table>
+    <tr>
+        <th>Part No</th>
+        <th>Item</th>
+        <th>Description</th>
+        <th>Qty</th>
+        <th>Unit</th>
+        <th>Purpose</th>
+        <th>Lead Time</th>
+    </tr>
+
+    {% for item in req["items"] %}
+    <tr>
+        <td>{{ item["part_no"] or "-" }}</td>
+        <td>{{ item["name"] or "-" }}</td>
+        <td>{{ item["desc"] or "-" }}</td>
+        <td>{{ item["qty"] or "-" }}</td>
+        <td>{{ item["unit"] or "-" }}</td>
+        <td>{{ item["purpose"] or "-" }}</td>
+        <td>{{ item["lead"] or "-" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="7" style="text-align:center;">No item details available</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% else %}
+
+<table>
+    <tr>
+        <th>Item Name</th>
+        <th>Quantity</th>
+        <th>Description</th>
+    </tr>
+
+    {% for item in req["items"] %}
+    <tr>
+        <td>{{ item["name"] or "-" }}</td>
+        <td>{{ item["qty"] or "-" }}</td>
+        <td>{{ item["desc"] or "-" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="3" style="text-align:center;">No item details available</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endif %}
+
+  </div>
+  {% endfor %}
+
+</div>
+
+<script>
+const search = document.getElementById("search");
+const module = document.getElementById("module");
+const status = document.getElementById("status");
+
+function setActiveCard(id) {
+    document.querySelectorAll(".grid .card").forEach(c => c.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+function clearActiveCard() {
+    document.querySelectorAll(".grid .card").forEach(c => c.classList.remove("active"));
+}
+
+function filterRequests(){
+
+    let text = search.value.toLowerCase();
+    let mod = module.value.toLowerCase();
+    let stat = status.value.toLowerCase();
+
+    document.querySelectorAll(".request-card").forEach(card=>{
+
+        let documentText = card.innerText.toLowerCase();
+        let cardModule = card.dataset.module.toLowerCase();
+        let cardStatus = card.dataset.status.toLowerCase();
+        let completed = card.dataset.completed;
+
+        let matchesStatus = true;
+
+        if(stat){
+
+            if(stat === "completed"){
+
+                // Show only requests having PO generated
+                matchesStatus = completed === "yes";
+
+            }else{
+
+                matchesStatus = cardStatus === stat;
+
+            }
+
+        }
+
+        const matches =
+            documentText.includes(text) &&
+            (mod === "" || cardModule === mod) &&
+            matchesStatus;
+
+    if (matches) {
+        card.style.display = "block";
+        card.style.animation = "none";
+        card.offsetHeight; // Force reflow
+        card.style.animation = "filterFade 0.35s ease forwards";
+    } else {
+        card.style.display = "none";
+    }
+
+    });
+
+}
+search.addEventListener("keyup", function () {
+    clearActiveCard();
+    filterRequests();
+});
+
+module.addEventListener("change", function () {
+    clearActiveCard();
+    filterRequests();
+});
+
+status.addEventListener("change", function () {
+    clearActiveCard();
+    filterRequests();
+});
+
+document.getElementById("card-total").onclick=function(){
+
+    setActiveCard("card-total");
+
+    search.value="";
+    module.value="";
+    status.value="";
+
+    filterRequests();
+
+};
+
+document.getElementById("card-purchase").onclick=function(){
+
+    setActiveCard("card-purchase");
+
+    search.value="";
+    module.value="Purchase";
+    status.value="";
+
+    filterRequests();
+
+};
+document.getElementById("card-it").onclick=function(){
+
+    setActiveCard("card-it");
+
+    search.value="";
+    module.value="IT Asset";
+    status.value="";
+
+    filterRequests();
+
+};
+
+document.getElementById("card-pending").onclick=function(){
+
+    setActiveCard("card-pending");
+
+    search.value="";
+    module.value="";
+    status.value="Pending";
+
+    filterRequests();
+
+};
+
+window.onload = function(){
+
+    document.querySelectorAll(".request-card").forEach((card,index)=>{
+        card.style.animationDelay = (index*0.06)+"s";
+    });
+
+};
+</script>
+
+</body>
+</html>
