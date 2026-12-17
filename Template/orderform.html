@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Purchase Order</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 85%;
+      max-width: 1100px;
+      background-color: white;
+      padding: 25px;
+      border: 2px solid #0052D4;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1.5px solid #0052D4;
+      padding: 10px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .button-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-weight: 600;
+      width: 45%;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background-color: #003C8F;
+    }
+
+    .stamp-box {
+      border: 2px solid #0052D4;
+      width: 200px;
+      height: 100px;
+      margin: 30px auto;
+      text-align: center;
+      padding-top: 40px;
+      border-radius: 8px;
+    }
+
+    .company-footer {
+      text-align: center;
+      font-weight: bold;
+      font-size: 18px;
+      color: #0052D4;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">PURCHASE ORDER</div>
+
+    <table>
+      <tr>
+        <td colspan="2">
+          <strong>SUCHI SEMICON PVT LTD</strong><br>
+          Plot No-28/A-B/3285/C, Suchi House, Nr. Kinnaray Cinema,<br>
+          Salabatpura, Surat, Gujarat - 395002, INDIA<br>
+          Phone: 0261-2336988 | Email: info@suchisemicon.com<br>
+          GSTIN: 24ABC1S8901M2A
+        </td>
+        <td>
+          <strong>Date:</strong> <input type="date"><br>
+          <strong>PO #:</strong> <input type="text" placeholder="PO Number"><br>
+          <strong>Quotation No.:</strong> <input type="text" placeholder="Quotation No."><br>
+        </td>
+      </tr>
+      <tr>
+        <th>VENDOR</th>
+        <th>SHIP TO</th>
+      </tr>
+      <tr>
+        <td><textarea placeholder="Vendor"></textarea></td>
+        <td>
+          SUCHI SEMICON PVT LTD<br>
+          Block no. 131, paikee 3, Village Bagumara,<br>
+          Next to Hotel Dharit, Kadodara Bardoli Road, Palsana,<br>
+          SURAT GUJARAT, INDIA 394305
+        </td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <th>REQUESTOR</th>
+        <th>SHIP VIA</th>
+        <th>FREIGHT TERM</th>
+        <th>SHIPPING TERMS</th>
+      </tr>
+      <tr>
+        <td><input type="text" placeholder="Requisitioner" value="Mr. Saravanan"></td>
+        <td><input type="text" placeholder="Ship Via" value="By Road"></td>
+        <td><input type="text" placeholder="Freight Term" value="At Site"></td>
+        <td><input type="text" placeholder="Shipping Terms" value="Within 3 days"></td>
+      </tr>
+    </table>
+
+    <!-- Updated Items Table -->
+    <table id="itemsTable">
+      <tr>
+        <th>ITEM #</th>
+        <th>PART NO.</th>
+        <th>DESCRIPTION</th>
+        <th>QTY</th>
+        <th>UNIT PRICE</th>
+        <th>TOTAL</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><input type="text" placeholder="Part No."></td>
+        <td><textarea></textarea></td>
+        <td><input type="number"></td>
+        <td><input type="number"></td>
+        <td><input type="number"></td>
+      </tr>
+    </table>
+
+    <div class="button-container">
+      <button class="btn" onclick="addRow()">Add Row</button>
+      <button class="btn" onclick="deleteRow()">Delete Row</button>
+    </div>
+
+    <!-- Financials -->
+    <table>
+      <tr><td><strong>Subtotal:</strong></td><td><input type="number" placeholder="Subtotal"></td></tr>
+      <tr><td><strong>GST:</strong></td><td><input type="number" placeholder="GST"></td></tr>
+      <tr><td><strong>Other Charges:</strong></td><td><input type="number" placeholder="Other Charges"></td></tr>
+      <tr><td><strong>Total:</strong></td><td><input type="number" placeholder="Total"></td></tr>
+    </table>
+
+    <!-- Instructions -->
+    <table style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+      <tr>
+        <th colspan="1" style="background-color: #0052D4; color: white; font-weight: bold; padding: 10px; text-align: left;">
+          Comments or Special Instructions
+        </th>
+      </tr>
+      <tr><td id="instruction1" contenteditable="true" style="border: 1px solid #0052D4; padding: 10px; color: black;">1. Payment Terms: F.O.R Surat Factory.</td></tr>
+      <tr><td id="instruction2" contenteditable="true" style="border: 1px solid #0052D4; padding: 10px; color: black;">2. Payment:</td></tr>
+      <tr><td id="instruction3" contenteditable="true" style="border: 1px solid #0052D4; padding: 10px; color: black;">3. Packing / Transportation:</td></tr>
+      <tr><td id="instruction4" contenteditable="true" style="border: 1px solid #0052D4; padding: 10px; color: black;">4. All Necessary Documents of manual & Test certificates will be provided at the time of the handover.</td></tr>
+    </table>
+
+    <p><strong>Additional Comments:</strong></p>
+    <textarea rows="4" placeholder="Additional Comments"></textarea>
+
+    <p>If you have any questions about this purchase order, please contact: +91 9772872826, Procurement@suchisemicon.com</p>
+
+    <div class="button-container">
+      <button class="btn" onclick="downloadPDF()">Download PDF</button>
+      <button class="btn" onclick="submitPurchaseOrder()">Submit Purchase Order</button>
+    </div>
+
+    <div class="stamp-box">Company Stamp</div>
+    <div class="company-footer">SUCHI SEMICON PVT LTD</div>
+  </div>
+
+  <script>
+    function addRow() {
+      let table = document.getElementById("itemsTable");
+      let rowCount = table.rows.length;
+      let row = table.insertRow(-1);
+      row.innerHTML = `
+        <td>${rowCount}</td>
+        <td><input type="text" placeholder="Part No."></td>
+        <td><textarea></textarea></td>
+        <td><input type="number"></td>
+        <td><input type="number"></td>
+        <td><input type="number"></td>
+      `;
+    }
+
+    function deleteRow() {
+      let table = document.getElementById("itemsTable");
+      if (table.rows.length > 2) {
+        table.deleteRow(-1);
+      }
+    }
+
+function submitPurchaseOrder() {
+  // Gather all item rows into array
+  const items = [];
+  const rows = document.querySelectorAll("#itemsTable tr:not(:first-child)"); // skip header
+  rows.forEach((row, index) => {
+    const cells = row.querySelectorAll("td");
+    items.push({
+      ItemNo: index + 1,
+      PartNo: cells[1].querySelector("input")?.value.trim() || '',
+      Description: cells[2].querySelector("textarea")?.value.trim() || '',
+      Quantity: parseFloat(cells[3].querySelector("input")?.value) || 0,
+      UnitPrice: parseFloat(cells[4].querySelector("input")?.value) || 0,
+      Total: parseFloat(cells[5].querySelector("input")?.value) || 0
+    });
+  });
+
+  // Gather instructions from contenteditable cells
+  const instructions = {};
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById(`instruction${i}`);
+    instructions[`Instruction${i}`] = el ? el.innerText.trim() : '';
+  }
+
+  // Build the full payload object
+  const payload = {
+    PoNumber: document.querySelector('input[placeholder="PO Number"]').value.trim(),
+    QuotationNo: document.querySelector('input[placeholder="Quotation No."]').value.trim(),
+    DateCreated: document.querySelector('input[type="date"]').value,
+    Vendor: document.querySelector('textarea[placeholder="Vendor"]').value.trim(),
+    ShipTo: "SUCHI SEMICON PVT LTD, Block no. 131, paikee 3, Village Bagumara, Next to Hotel Dharit, Kadodara Bardoli Road, Palsana, SURAT GUJARAT, INDIA 394305",
+    Requisitioner: document.querySelector('input[placeholder="Requisitioner"]').value.trim(),
+    ShipVia: document.querySelector('input[placeholder="Ship Via"]').value.trim(),
+    FreightTerm: document.querySelector('input[placeholder="Freight Term"]').value.trim(),
+    ShippingTerms: document.querySelector('input[placeholder="Shipping Terms"]').value.trim(),
+    Subtotal: parseFloat(document.querySelector('input[placeholder="Subtotal"]').value) || 0,
+    GST: parseFloat(document.querySelector('input[placeholder="GST"]').value) || 0,
+    OtherCharges: parseFloat(document.querySelector('input[placeholder="Other Charges"]').value) || 0,
+    Total: parseFloat(document.querySelector('input[placeholder="Total"]').value) || 0,
+    CommentsInstructions: instructions,
+    AdditionalComments: document.querySelector('textarea[placeholder="Additional Comments"]').value.trim(),
+    Items: items,
+    FullFormJson: {} // optional or extend as needed
+  };
+
+  console.log("Submitting Payload:", payload);  // Check full payload here
+
+  fetch('/submit_purchase_order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(res => {
+    if (!res.ok) throw new Error("Submission failed");
+    return res.json();
+  })
+  .then(data => {
+    alert(data.message || "Submitted successfully");
+  })
+  .catch(err => {
+    console.error("Error submitting PO:", err);
+    alert("Error submitting purchase order");
+  });
+}
+
+
+
+  function downloadPDF() {
+    const payload = {
+      // same structure as submitPurchaseOrder()
+      PoNumber: document.querySelector('input[placeholder="PO Number"]').value.trim(),
+      QuotationNo: document.querySelector('input[placeholder="Quotation No."]').value.trim(),
+      DateCreated: document.querySelector('input[type="date"]').value,
+      Vendor: document.querySelector('textarea[placeholder="Vendor"]').value.trim(),
+      ShipTo: "SUCHI SEMICON PVT LTD, Block no. 131, paikee 3, Village Bagumara, Next to Hotel Dharit, Kadodara Bardoli Road, Palsana, SURAT GUJARAT, INDIA 394305",
+      Requisitioner: document.querySelector('input[placeholder="Requisitioner"]').value.trim(),
+      ShipVia: document.querySelector('input[placeholder="Ship Via"]').value.trim(),
+      FreightTerm: document.querySelector('input[placeholder="Freight Term"]').value.trim(),
+      ShippingTerms: document.querySelector('input[placeholder="Shipping Terms"]').value.trim(),
+      Subtotal: parseFloat(document.querySelector('input[placeholder="Subtotal"]').value) || 0,
+      GST: parseFloat(document.querySelector('input[placeholder="GST"]').value) || 0,
+      OtherCharges: parseFloat(document.querySelector('input[placeholder="Other Charges"]').value) || 0,
+      Total: parseFloat(document.querySelector('input[placeholder="Total"]').value) || 0,
+      CommentsInstructions: {
+        Instruction1: document.getElementById("instruction1")?.innerText.trim() || '',
+        Instruction2: document.getElementById("instruction2")?.innerText.trim() || '',
+        Instruction3: document.getElementById("instruction3")?.innerText.trim() || '',
+        Instruction4: document.getElementById("instruction4")?.innerText.trim() || ''
+      },
+      AdditionalComments: document.querySelector('textarea[placeholder="Additional Comments"]').value.trim(),
+      Items: Array.from(document.querySelectorAll("#itemsTable tr:not(:first-child)")).map((row, idx) => {
+        const cells = row.querySelectorAll("td");
+        return {
+          ItemNo: idx + 1,
+          PartNo: cells[1].querySelector("input")?.value.trim() || '',
+          Description: cells[2].querySelector("textarea")?.value.trim() || '',
+          Quantity: parseFloat(cells[3].querySelector("input")?.value) || 0,
+          UnitPrice: parseFloat(cells[4].querySelector("input")?.value) || 0,
+          Total: parseFloat(cells[5].querySelector("input")?.value) || 0
+        };
+      })
+    };
+
+    fetch('/download_purchase_order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("PDF generation failed");
+      return res.blob();
+    })
+    .then(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = "Purchase_Order.pdf";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    })
+    .catch(err => {
+      console.error("Error downloading PDF:", err);
+      alert("PDF generation failed");
+    });
+  }
+
+    // your downloadPDF() and submitPurchaseOrder() functions stay the same
+  </script>
+</body>
+</html>

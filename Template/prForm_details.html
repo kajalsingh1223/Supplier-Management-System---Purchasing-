@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PR Form Request Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px 20px;
+      border-radius: 6px;
+      margin-bottom: 25px;
+    }
+
+    .header i {
+      margin-right: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 25px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border: 2px solid #0052D4;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    td {
+      background-color: #f9f9f9;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .back-link a {
+      text-decoration: none;
+      color: white;
+      background-color: #0052D4;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .back-link a:hover {
+      background-color: #003C8F;
+    }
+
+    .quotation-button {
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-decoration: none;
+      margin: 2px 6px 2px 0;
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      transition: background-color 0.2s ease;
+    }
+
+    .quotation-button:hover {
+      background-color: #003C8F;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <i class="fas fa-file-alt"></i> PR Form Request Details
+    </div>
+
+    <table>
+      <tr><th>Document No</th><td>{{ data['document_no'] }}</td></tr>
+      <tr><th>Request No</th><td>{{ data['request_no'] }}</td></tr>
+      <tr><th>Requested By</th><td>{{ data['request_by'] }}</td></tr>
+      <tr><th>Department</th><td>{{ data['department'] }}</td></tr>
+      <tr><th>Machine Details</th><td>{{ data['machine_details'] }}</td></tr>
+      <tr><th>Purpose</th>
+        <td>
+          {% if data['items'] and data['items'][0]['purpose'] %}
+            {{ data['items'][0]['purpose'] }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Requested Date</th><td>{{ data['request_date'] }}</td></tr>
+      <tr>
+        <th>Approval Status</th>
+        <td>
+          {% if data['approval_status'] == 'approved' %}
+            <span style="color: green; font-weight: bold;">✅ Approved</span>
+          {% elif data['approval_status'] == 'rejected' %}
+            <span style="color: red; font-weight: bold;">❌ Rejected</span>
+          {% else %}
+            <span style="color: gray; font-weight: bold;">⏳ Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Approved By</th><td>{{ data.get('approval_action_by', '-') }}</td></tr>
+      <tr><th>Approval Action At</th><td>{{ data.get('approval_action_at', '-') }}</td></tr>
+      <tr><th>Approval Date</th><td>{{ data['approval_date'] }}</td></tr>
+      <tr><th>Prepared Date</th><td>{{ data['prepared_date'] }}</td></tr>
+      <tr><th>Items Requested</th>
+        <td>
+          {% if data['items'] %}
+            <ul>
+              {% for item in data['items'] %}
+                <li>
+                  {{ item['name'] }} – {{ item['qty'] }}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            No items listed.
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Uploaded Quotations</th>
+        <td>
+          {% if data['quotations'] %}
+            {% for file in data['quotations'] %}
+              {% if file %}
+              <a href="/form_uploads/{{ file }}" target="_blank">View</a>
+
+
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            No quotations uploaded.
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>Quotation Status</th>
+        <td>
+          {% if data['quotation_status'] == 'approved' %}
+            <span style="color: green; font-weight: bold;">✅ Approved</span>
+          {% elif data['quotation_status'] == 'rejected' %}
+            <span style="color: red; font-weight: bold;">❌ Rejected</span>
+          {% else %}
+            <span style="color: gray; font-weight: bold;">⏳ Pending</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Request Signature</th><td>{{ data.get('request_signature', '-') }}</td></tr>
+      <tr>
+        <th>Manager Signature</th>
+        <td>
+          {% if data['approval_status'] in ['approved', 'rejected'] %}
+            {% set manager_map = {
+              'it': 'Mohan Rajgopal',
+              'quality': 'Mohan Rajgopal',
+              'eol': 'Thanga Raja',
+              'fol': 'Thanga Raja',
+              'finance': 'Hemal Khothari',
+              'plating': 'Mohan Rajgopal',
+              'hr/admin': 'Rakesh Kerla',
+              'logistics': 'Mohan Rajgopal',
+              'procurement': 'Sarvannan Pillai'
+            } %}
+            {% if data['approval_status'] == 'approved' %}
+              <span style="color: green; font-weight: bold;">
+                {{ manager_map.get(data['department']|lower, '-') }}
+              </span>
+            {% else %}
+              <span style="color: red; font-weight: bold;">
+                {{ manager_map.get(data['department']|lower, '-') }}
+              </span>
+            {% endif %}
+          {% else %}
+            —
+          {% endif %}
+        </td>
+      </tr>
+      <tr><th>Created At</th><td>{{ data['created_at'] }}</td></tr>
+    </table>
+
+    <div class="back-link">
+      <a href="/pr/masterlist"><i class="fas fa-arrow-left"></i> Back to Masterlist</a>
+    </div>
+  </div>
+</body>
+</html>

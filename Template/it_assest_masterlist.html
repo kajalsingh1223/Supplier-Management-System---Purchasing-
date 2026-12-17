@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>IT Asset Masterlist</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .icon-box {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 25px;
+    }
+
+    .icon-box i {
+      margin-right: 10px;
+      font-size: 22px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 14px;
+    }
+
+    th {
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    tr:hover {
+      background-color: #f5faff;
+    }
+
+    .view-link {
+      color: #0052D4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .view-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="icon-box">
+      <i class="fas fa-laptop"></i><span>IT Asset Masterlist</span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Requested Date</th>
+          <th>Approved Date</th>
+          <th>Doc No</th>
+          <th>Rev No</th>
+          <th>Requested By</th>
+          <th>HOD Approval</th>
+          <th>IT Manager</th>
+          <th>Created At</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+          <td>{{ row['employee_name'] }}</td>
+          <td>{{ row['department'] }}</td>
+          <td>{{ row['requested_date'] }}</td>
+          <td>{{ row['approved_date'] }}</td>
+          <td>{{ row['doc_no'] }}</td>
+          <td>{{ row['rev_no'] }}</td>
+          <td>{{ row['approver_requested_by'] }}</td>
+          <td>{{ row['approver_hod'] }}</td>
+          <td>{{ row['approver_it_manager'] }}</td>
+          <td>{{ row['created_at'] }}</td>
+          <td><a class="view-link" href="/view-slip/{{ row['id'] }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

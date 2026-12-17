@@ -1,0 +1,487 @@
+<!-- Save as purchase_requisition.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Purchase Requisition Slip</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      width: 85%;
+      max-width: 1100px;
+      height: 90vh;
+      overflow: auto;
+      border: 2px solid #0052D4;
+      padding: 25px;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1.5px solid #0052D4;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    textarea {
+      height: 60px;
+      resize: none;
+    }
+
+    .footer {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-weight: bold;
+    }
+
+    .footer span {
+      width: 40%;
+      text-align: center;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn {
+      background-color: #0052D4;
+      color: white;
+      padding: 12px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      width: 40%;
+      font-weight: 600;
+      transition: background 0.3s ease;
+
+    }
+
+    .btn:hover {
+      background-color: #003C8F;
+    }
+
+    #quotationOptionModal,
+    #quotationSection {
+      position: fixed;
+      top: 50%;
+      right: -400px;
+      transform: translateY(-50%);
+      background: white;
+      padding: 20px;
+      border-radius: 10px 0 0 10px;
+      border: 2px solid #0052D4;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      width: 280px;
+      transition: right 0.4s ease;
+    }
+
+    #quotationOptionModal.show,
+    #quotationSection.show {
+      right: 0;
+      display: block;
+    }
+
+    #quotationSection h3 {
+      text-align: center;
+      color: #0052D4;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+#quotationSection {
+  display: none;
+}
+    
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <p>SUCHI SEMICON PVT LTD</p>
+      <p>Purchase Requisition</p>
+    </div>
+
+    <form id="requisitionForm">
+      <table>
+        <tr>
+          <td>PR ID: <input type="text" name="document_no" id="pr_id" readonly></td>
+          <td>Approval Date: <input type="date" name="approval_date"></td>
+        </tr>
+        <tr>
+          <td>Prepared Date: <input type="date" name="prepared_date"></td>
+          <td>PR Description: <input type="text" name="machine_details"></td>
+        </tr>
+        <tr>
+          <td>Request By: <input type="text" name="request_by"></td>
+          <td>Request No.: <input type="text" id="request_no" name="request_no" readonly></td>
+        </tr>
+        <tr>
+          <td>
+            Department:
+            <select name="department" required>
+              <option value="">Select</option>
+              <option value="IT">IT</option>
+              <option value="Quality">Quality</option>
+              <option value="EOL">EOL</option>
+              <option value="FOL">FOL</option>
+              <option value="Finance">Finance</option>
+              <option value="Plating">Plating</option>
+              <option value="HR/Admin">Humen Resource/Adminstration</option>
+              <option value="Logistics">Logistics/Maintenance</option>
+              <option value="Procurement">Procurement</option>
+            </select>
+          </td>
+          <td>Request Date: <input type="date" name="request_date"></td>
+        </tr>
+      </table>
+
+      <table id="itemsTable">
+        <tr>
+          <th>S.NO</th>
+          <th>Part.NO</th>
+          <th>ITEM NAME</th>
+          <th>DESCRIPTION</th>
+          <th>QTY REQUIRED</th>
+          <th>UNIT</th>
+          <th>PURPOSE OR USE</th>
+          <th>LEAD TIME</th>
+          <th>Quotation</th>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td><textarea name="items[1][part_no]"></textarea></td>
+          <td><textarea name="items[1][name]"></textarea></td>
+          <td><textarea name="items[1][desc]"></textarea></td>
+          <td><textarea name="items[1][qty]"></textarea></td>
+          <td><textarea name="items[1][unit]"></textarea></td>
+          <td><textarea name="items[1][purpose]"></textarea></td>
+          <td><textarea name="items[1][lead]"></textarea></td>
+          <td><button type="button" onclick="openQuotationModal(1)">Add Quotation</button></td>
+        </tr>
+      </table>
+
+      <div class="buttons">
+        <button type="button" class="btn" onclick="addRow()">Add Item</button>
+        <button type="button" class="btn" onclick="deleteRow()">Delete Item</button>
+      </div>
+
+      <div class="footer">
+        <span>Request By Signature: <input type="text" name="request_signature" style="width: 70%;"></span>
+        <span>Department Manager: <input type="text" name="manager_signature" style="width: 70%;" readonly></span>
+      </div>
+     
+      <button type="submit" class="btn" style="width: 100%; margin-top: 15px;">Submit</button>
+
+        <!-- ✅ Ensure this Back button is visible -->
+ 
+    </form>
+
+  </div>
+
+  <!-- Quotation Modals -->
+  <div id="quotationOptionModal">
+    <h3>Select Quotation Type</h3>
+    <button class="btn" onclick="openQuotationPopup(true)">Upload With Form</button>
+    <button class="btn" onclick="openQuotationPopup(false)">Upload Without Form</button>
+  </div>
+
+  <div id="quotationSection">
+    <h3>Upload Quotations (Item <span id="quoteItemNumber">1</span>)</h3>
+    <form id="quotationFormInline">
+      <input type="file" name="quotation1"><br>
+      <input type="file" name="quotation2"><br>
+      <input type="file" name="quotation3"><br>
+      <input type="hidden" id="currentItemIndex" value="">
+
+      <div id="withoutFormInputs" class="hidden">
+        <input type="text" id="manual_pr_id" placeholder="Enter PR ID" style="margin-top: 10px;" /><br>
+        <select id="manual_department" style="margin-top: 8px;">
+          <option value="">Select Department</option>
+          <option value="IT">IT</option>
+          <option value="Quality">Quality</option>
+          <option value="EOL">EOL</option>
+          <option value="FOL">FOL</option>
+          <option value="Finance">Finance</option>
+          <option value="Plating">Plating</option>
+          <option value="HR/Admin">Humen Resource/Adminstration</option>
+          <option value="Logistics">Logistics/Maintenance</option>
+          <option value="Procurement">Procurement</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" onclick="closeQuotationSection()">Close</button>
+        <button type="button" class="btn" id="quotationSubmitBtn" style="display: none;">Submit</button>
+        
+        
+      </div>
+     
+    </form>
+
+
+  </div>
+<script>
+  let quotationWithForm = true;
+  let quotationsData = {};
+
+  function generateRequestNo() {
+    let requestNo = localStorage.getItem("lastRequestNo") || 1001;
+    document.getElementById("request_no").value = requestNo;
+    localStorage.setItem("lastRequestNo", parseInt(requestNo) + 1);
+  }
+
+  function fetchNextPRID() {
+    fetch('/get-latest-pr-id')
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("pr_id").value = data.next_id || "Error loading ID";
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById("pr_id").value = "Error";
+      });
+  }
+
+  function openQuotationModal(index) {
+    document.getElementById("currentItemIndex").value = index;
+    document.getElementById("quoteItemNumber").innerText = index;
+    document.getElementById("quotationFormInline").reset();
+    document.getElementById("quotationOptionModal").classList.add("show");
+  }
+
+  function openQuotationPopup(withForm) {
+    quotationWithForm = withForm;
+    document.getElementById("quotationOptionModal").classList.remove("show");
+    document.getElementById("quotationSection").classList.add("show");
+    document.getElementById("quotationSubmitBtn").style.display = withForm ? "none" : "inline-block";
+    document.getElementById("withoutFormInputs").classList.toggle("hidden", withForm);
+  }
+
+function closeQuotationSection() {
+    const form = document.getElementById("quotationFormInline");
+    const index = parseInt(document.getElementById("currentItemIndex").value);
+
+    if (quotationWithForm) {
+        const files = Array.from(form.querySelectorAll('input[type="file"]'));
+        quotationsData[index] = [null, null, null]; // Always 3 placeholders
+
+        files.forEach((input, i) => {
+            if (input.files[0]) {
+                quotationsData[index][i] = input.files[0];
+                console.log(`📌 File saved for index ${index}, slot ${i + 1}:`, input.files[0].name);
+            } else {
+                console.log(`❌ No file uploaded for index ${index}, slot ${i + 1}`);
+            }
+        });
+    }
+
+    form.reset();
+    document.getElementById("quotationSection").classList.remove("show");
+}
+
+
+document.getElementById("quotationSubmitBtn").addEventListener("click", function () {
+    const form = document.getElementById("quotationFormInline");
+    const files = Array.from(form.querySelectorAll('input[type="file"]'));
+
+    console.log("📌 Selected Files:");
+    files.forEach((input, i) => {
+        if (input.files.length > 0) {
+            console.log(`File ${i + 1}:`, input.files[0].name);
+        } else {
+            console.log(`❌ No file selected for index ${i + 1}`);
+        }
+    });
+});
+
+document.getElementById("quotationSubmitBtn").addEventListener("click", function () {
+    const index = document.getElementById("currentItemIndex").value;
+    let documentNo = document.getElementById("manual_pr_id").value.trim();
+    if (!documentNo.startsWith("PR")) {
+        documentNo = `PR${documentNo}`;
+    }
+
+    const department = document.getElementById("manual_department").value;
+    if (!documentNo || !department) {
+        alert("Please enter Document No and Department.");
+        return;
+    }
+
+    const form = document.getElementById("quotationFormInline");
+    const formData = new FormData();
+
+    Array.from(form.querySelectorAll('input[type="file"]')).forEach((f, i) => {
+        if (f.files[0]) {
+            formData.append("quotation_files[]", f.files[0]);
+            console.log(`📌 Added file to FormData: ${f.files[0].name}`);
+        }
+    });
+
+    formData.append("document_no", documentNo);
+    formData.append("department", department);
+
+    console.log("📌 Sending FormData:");
+    formData.forEach((value, key) => {
+        console.log(key, value);
+    });
+fetch("/upload-quotation-only", {
+    method: "POST",
+    body: formData
+})
+.then(async res => {
+    const text = await res.text(); // Get raw text response
+    console.log("📌 Raw Server Response:", text); // Log raw response
+
+    try {
+        return JSON.parse(text); // Try parsing JSON only if response is valid
+    } catch (error) {
+        console.error("❌ JSON Parsing Error:", error);
+        throw new Error("Server returned invalid JSON. Check Flask logs.");
+    }
+})
+.then(data => {
+    console.log("📌 Server Response:", data);
+    alert(data.message || "Uploaded successfully!");
+    form.reset();
+    document.getElementById("quotationSection").classList.remove("show");
+})
+.catch(err => {
+    console.error("❌ Upload failed:", err);
+    alert("Upload failed.");
+});
+
+});
+
+
+
+  function addRow() {
+    const table = document.getElementById("itemsTable");
+    const index = table.rows.length;
+    const row = table.insertRow();
+    row.innerHTML = `
+      <td>${index}</td>
+      <td><textarea name="items[${index}][part_no]"></textarea></td>
+      <td><textarea name="items[${index}][name]"></textarea></td>
+      <td><textarea name="items[${index}][desc]"></textarea></td>
+      <td><textarea name="items[${index}][qty]"></textarea></td>
+      <td><textarea name="items[${index}][unit]"></textarea></td>
+      <td><textarea name="items[${index}][purpose]"></textarea></td>
+      <td><textarea name="items[${index}][lead]"></textarea></td>
+      <td><button type="button" onclick="openQuotationModal(${index})">Add Quotation</button></td>
+    `;
+  }
+
+  function deleteRow() {
+    const table = document.getElementById("itemsTable");
+    if (table.rows.length > 2) table.deleteRow(-1);
+    else alert("At least one item must remain.");
+  }
+document.getElementById("requisitionForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+
+    // Attach quotations only if "Upload With Form" is selected
+    if (quotationWithForm) {
+        Object.keys(quotationsData).forEach(index => {
+            quotationsData[index].forEach((file, i) => {
+                if (file) {
+                    formData.append(`quotation_${index}_${i + 1}`, file);
+                    console.log(`📌 Added file to FormData: quotation_${index}_${i + 1} → ${file.name}`);
+                } else {
+                    console.log(`❌ No file for quotation_${index}_${i + 1}`);
+                }
+            });
+        });
+    }
+
+    console.log("📌 Final FormData Before Submission:");
+    for (let [key, value] of formData.entries()) {
+        console.log(key, value);
+    }
+
+    fetch("/api/submit-purchase-requisition", {
+        method: "POST",
+        body: formData
+    }).then(res => res.json())
+      .then(data => {
+        alert(data.message || "Form submitted successfully!");
+        window.location.reload();
+      }).catch(() => {
+        alert("Form submission failed.");
+      });
+});
+
+
+  window.onload = () => {
+    generateRequestNo();
+    fetchNextPRID();
+  };
+
+ 
+
+  
+
+
+</script>
+
+
+</body>
+</html>

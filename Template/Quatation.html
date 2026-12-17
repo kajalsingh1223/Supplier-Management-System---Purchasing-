@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Request for Quotation</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 85%;
+      background-color: white;
+      padding: 25px;
+      border: 3px solid #0052D4;
+      border-radius: 15px;
+      box-shadow: 0px 5px 20px rgba(0, 0, 0, 0.2);
+    }
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .company-details {
+      padding: 10px;
+      border: 2px solid #0052D4;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 2px solid #0052D4;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      text-align: center;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+    }
+    textarea {
+      resize: none;
+    }
+    .button-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+    .btn {
+      background-color: #0052D4;
+      color: white;
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      width: 32%;
+      font-size: 16px;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+    .btn:hover {
+      background-color: #003C8F;
+    }
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+    }
+  </style>
+
+  <script>
+    function addRow() {
+      let table = document.getElementById("rfqTable");
+      let rowCount = table.rows.length;
+      let row = table.insertRow(rowCount);
+      row.innerHTML = `
+        <td>${rowCount}</td>
+        <td><textarea></textarea></td>
+        <td><input type="number"></td>
+        <td><input type="text"></td>
+        <td><input type="number"></td>
+        <td><input type="number"></td>`;
+    }
+
+    function deleteRow() {
+      let table = document.getElementById("rfqTable");
+      let rowCount = table.rows.length;
+      if (rowCount > 2) {
+        table.deleteRow(rowCount - 1);
+      } else {
+        alert("At least one row must remain.");
+      }
+    }
+
+  //   function gatherFormData() {
+  //   const rows = Array.from(document.querySelectorAll("#rfqTable tr")).slice(1); // skip headers
+  //   const items = rows.map(row => {
+  //     const cells = row.querySelectorAll("td");
+  //     return {
+  //       item: cells[0].innerText.trim(),
+  //       description: cells[1].querySelector("textarea").value,
+  //       qty: cells[2].querySelector("input").value,
+  //       unit: cells[3].querySelector("input").value,
+  //       price: cells[4].querySelector("input").value,
+  //       total: cells[5].querySelector("input").value
+  //     };
+  //   });
+
+  //   return {
+  //     documentNo: "4PURRFQ02",
+  //     companyName: "SUCHI SEMICON PVT LTD",
+  //     address: "Block no.113/3, Near Hotel Dharit, Gujarat, INDIA",
+  //     representative: "Mr. Saravanan Pillai - Procurement Head",
+  //     contactNo: "+91 9727782862 | procurement@suchisemicon.com",
+  //     gstin: "24ABC1S8901M2A",
+  //     items: items,
+  //     subtotal: document.querySelectorAll("input[type='number']")[0].value,
+  //     gst: document.querySelectorAll("input[type='number']")[1].value,
+  //     shipping: document.querySelectorAll("input[type='number']")[2].value,
+  //     total: document.querySelectorAll("input[type='number']")[3].value,
+  //     comments: document.querySelector("textarea[rows='3']").value
+  //   };
+  // }
+function gatherFormData() {
+  const rows = Array.from(document.querySelectorAll("#rfqTable tr")).slice(1);
+  const items = rows.map(row => {
+    const cells = row.querySelectorAll("td");
+    return {
+      item: (cells[0]?.innerText || '').trim(),
+      description: (cells[1]?.querySelector("textarea")?.value || '').trim(),
+      qty: (cells[2]?.querySelector("input")?.value || '').trim(),
+      unit: (cells[3]?.querySelector("input")?.value || '').trim(),
+      price: (cells[4]?.querySelector("input")?.value || '').trim(),
+      total: (cells[5]?.querySelector("input")?.value || '').trim()
+    };
+  });
+
+  return {
+    documentNo: "4PURRFQ02",
+    companyName: "SUCHI SEMICON PVT LTD",
+    address: "Block no.113/3, Near Hotel Dharit, Gujarat, INDIA",
+    representative: "Mr. Saravanan Pillai - Procurement Head",
+    contactNo: "+91 9727782862 | procurement@suchisemicon.com",
+    gstin: "24ABC1S8901M2A",
+    items: items,
+    subtotal: document.getElementById("subtotal")?.value || '',
+    gst: document.getElementById("gst")?.value || '',
+    shipping: document.getElementById("shipping")?.value || '',
+    total: document.getElementById("total")?.value || '',
+    comments: document.getElementById("comments")?.value.trim() || ''
+  };
+}
+
+
+// function downloadExcel() {
+//   const formData = gatherFormData();
+
+//   fetch('/export-to-excel', {
+//     method: 'POST',
+//     headers: { 'Content-Type': 'application/json' },
+//     body: JSON.stringify(formData)
+//   })
+//   .then(res => res.json())
+//   .then(result => {
+//     if (result.status === "success") {
+//       alert("Excel opened successfully!");
+//     } else {
+//       alert("Failed to open Excel: " + result.message);
+//     }
+//   })
+//   .catch(error => {
+//     console.error("Error:", error);
+//     alert("Something went wrong.");
+//   });
+// }
+
+function downloadPDF() {
+  const formData = gatherFormData(); // must contain `id`
+
+  fetch('/export-to-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(formData)
+  })
+  .then(res => res.json())
+  .then(result => {
+    if (result.status === "success") {
+      alert("PDF downloaded successfully!");
+
+      const a = document.createElement('a');
+      a.href = '/pdf/' + result.filename;
+      a.download = result.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      clearFormAndTable();
+      setTimeout(() => {
+        loadQuotationHistory();
+      }, 1000);
+    } else {
+      alert("Failed to generate PDF: " + result.message);
+    }
+  })
+  .catch(error => {
+    console.error("Error:", error);
+    alert("Something went wrong.");
+  });
+}
+
+
+function loadQuotationHistory() {
+  fetch('/quotation-history')
+    .then(res => res.json())
+    .then(data => {
+      const historyDiv = document.getElementById('history');
+      historyDiv.innerHTML = "";
+
+      if (data.history.length === 0) {
+        historyDiv.innerHTML = "<p>No quotations yet.</p>";
+        return;
+      }
+
+      data.history.forEach(record => {
+        const link = document.createElement('a');
+        link.href = '/pdf/' + record.filename;
+        link.target = '_blank';
+        link.innerText = `Quotation for ${record.companyName} (Total: ₹${record.total})`;
+        link.style.display = "block"; // Nice clean block
+        historyDiv.appendChild(link);
+      });
+    })
+    .catch(err => {
+      console.error("History Load Failed:", err);
+    });
+}
+
+function clearFormAndTable() {
+  const inputs = document.querySelectorAll("input");
+  inputs.forEach(input => input.value = '');
+
+  const textareas = document.querySelectorAll("textarea");
+  textareas.forEach(textarea => textarea.value = '');
+
+  const tableBody = document.querySelector("#rfqTable tbody");
+  if (tableBody) tableBody.innerHTML = '';
+}
+
+
+
+function submitForm() {
+    const data = gatherFormData(); // Make sure gatherFormData() is also defined
+
+    fetch('/submit-rfq', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+      if (result.status === "success") {
+        alert("RFQ submitted successfully!");
+      } else {
+        alert("Submission failed: " + result.message);
+      }
+    })
+    .catch(err => console.error("Error submitting RFQ:", err));
+  }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <p>SUCHI SEMICON PVT LTD</p>
+      <p>Request For Quotation</p>
+    </div>
+    <div class="company-details">
+      <!-- <p><strong>Document No.:</strong> 4PURRFQ02</p> -->
+      <p><strong>Company Name:</strong> SUCHI SEMICON PVT LTD</p>
+      <p><strong>Address:</strong> Block no.113/3, Near Hotel Dharit, Gujarat, INDIA</p>
+      <p><strong>Representative:</strong> Mr. Saravanan Pillai - Procurement Head</p>
+      <p><strong>Contact No.:</strong> +91 9727782862 | procurement@suchisemicon.com</p>
+      <p><strong>GSTIN:</strong> 24ABC1S8901M2A</p>
+    </div>
+    <table id="rfqTable">
+      <tr>
+        <th>ITEM #</th>
+        <th>Material Description</th>
+        <th>QTY</th>
+        <th>Unit</th>
+        <th>Price</th>
+        <th>Total</th>
+      </tr>
+      <tr>
+        <td>1</td>
+        <td><textarea></textarea></td>
+        <td><input type="number"></td>
+        <td><input type="text"></td>
+        <td><input type="number"></td>
+        <td><input type="number"></td>
+        <input type="hidden" id="rfqId" value="" />
+
+      </tr>
+    </table>
+    <div class="button-container">
+      <button class="btn" onclick="addRow()">Add Row</button>
+      <button class="btn" onclick="deleteRow()">Delete Row</button>
+      <button class="btn" onclick="downloadPDF()">Download PDF</button>
+
+
+
+    </div>
+    
+<table>
+  <tr>
+    <td><strong>Subtotal:</strong> <input type="number" id="subtotal"></td>
+    <td><strong>GST 18%:</strong> <input type="number" id="gst"></td>
+    <td><strong>Shipping:</strong> <input type="number" id="shipping"></td>
+    <td><strong>Total:</strong> <input type="number" id="total"></td>
+  </tr>
+</table>
+    <table>
+      <tr>
+        <td><strong>Comments or Special Instructions:</strong></td>
+      </tr>
+      <tr>
+       <td><textarea id="comments" rows="3"></textarea></td>  <!-- ✅ FIXED -->
+
+      </tr>
+    </table>
+    <button type="submit" class="btn" style="width: 100%; margin-top: 15px;" onclick="submitForm()">Submit</button>
+
+  </div>
+</body>
+</html>

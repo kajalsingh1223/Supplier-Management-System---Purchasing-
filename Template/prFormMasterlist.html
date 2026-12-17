@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Purchase Requisition Masterlist</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    .icon-box {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 25px;
+    }
+
+    .icon-box i {
+      margin-right: 10px;
+      font-size: 22px;
+    }
+
+    .search-bar {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .search-bar input {
+      padding: 10px;
+      width: 300px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+      font-size: 14px;
+    }
+
+    th {
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    tr:hover {
+      background-color: #f5faff;
+    }
+
+    .view-link {
+      color: #0052D4;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .view-link:hover {
+      text-decoration: underline;
+    }
+
+    .status {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 5px;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .approved {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .rejected {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    .pending {
+      background-color: #ffc107;
+      color: black;
+    }
+  </style>
+
+  <script>
+    function searchTable() {
+      var input = document.getElementById("searchInput");
+      var filter = input.value.toLowerCase();
+      var rows = document.querySelectorAll("table tbody tr");
+
+      rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <div class="container">
+    <div class="icon-box">
+      <i class="fas fa-file-alt"></i><span>Purchase Requisition Masterlist</span>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Search...">
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>PRID</th>
+          <th>Request No</th>
+          <th>Request By</th>
+          <th>Department</th>
+          <th>Request Date</th>
+          <th>Approval Date</th>
+          <th>Prepared Date</th>
+          <!-- <th>Requested Items</th> -->
+          <th>Created At</th>
+          <th>Approved By Manager</th>
+          <th>Status</th>
+          <th>Quotation Status</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in data %}
+        <tr>
+          <td>{{ row['document_no'] }}</td>
+          <td>{{ row['request_no'] }}</td>
+          <td>{{ row['request_by'] }}</td>
+          <td>{{ row['department'] }}</td>
+          <td>{{ row['request_date'] }}</td>
+          <td>{{ row['approval_date'] }}</td>
+          <td>{{ row['prepared_date'] }}</td>
+          <!-- <td>{{ row['items']|length }} item(s)</td> -->
+          <td>{{ row['created_at'] }}</td>
+          <td>{{ row['approval_action_by'] or '-' }}</td>
+          <td>
+            {% if row['approval_status'] == 'approved' %}
+              <span class="status approved">Approved</span>
+            {% elif row['approval_status'] == 'rejected' %}
+              <span class="status rejected">Rejected</span>
+            {% else %}
+              <span class="status pending">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row['quotation_status'] == 'approved' %}
+              <span class="status approved">Approved</span>
+            {% elif row['quotation_status'] == 'rejected' %}
+              <span class="status rejected">Rejected</span>
+            {% else %}
+              <span class="status pending">Pending</span>
+            {% endif %}
+          </td>
+          <td><a class="view-link" href="{{ url_for('view_prform_details', id=row['id']) }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

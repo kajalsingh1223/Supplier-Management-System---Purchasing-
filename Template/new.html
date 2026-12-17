@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IT Asset Requisition Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 60%;
+      background-color: white;
+      padding: 20px;
+      border: 3px solid #0052D4;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px #bbb;
+    }
+    .header {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    .item-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 2px solid #0052D4;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #0052D4;
+      color: white;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+    }
+    textarea {
+      resize: none;
+    }
+    .hidden {
+      display: none;
+    }
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    button {
+      padding: 10px 16px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #003C8F;
+    }
+    .back-btn {
+      background-color: #757575;
+    }
+    .back-btn:hover {
+      background-color: #555;
+    }
+    #otherControls button {
+      width: auto;
+    }
+  </style>
+</head>
+<body onload="autoFillDocDetails()">
+  <div class="container">
+    <div class="header">IT ASSET REQUISITION FORM</div>
+    <table>
+      <tr>
+        <td><strong>Employee Name:</strong><input type="text" id="employeeName"></td>
+        <td><strong>Department:</strong> 
+          <select>
+            <option value="">Select</option>
+            <option value="IT">IT</option>
+            <option value="Quality">Quality</option>
+            <option value="EOL">EOL</option>
+            <option value="FOL">FOL</option>
+            <option value="Finance">Finance</option>
+            <option value="Plating">Plating</option>
+            <option value="Human Resource/Administration">Human Resource/Administration</option>
+            <option value="Logistics/Maintenance">Logistics/Maintenance</option>
+            <option value="Procurement">Procurement</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Requested Date:</strong> <input type="date"></td>
+        <td><strong>Approved Date:</strong> <input type="date"></td>
+      </tr>
+      <tr>
+        <td><strong>Doc No.:</strong> <input type="text" id="docNo" readonly></td>
+        <td><strong>Rev No.:</strong> <input type="text" id="revNo" readonly></td>
+      </tr>
+    </table>
+
+    <h3>Select Items</h3>
+    <div class="item-list" id="itemList"></div>
+
+    <table id="itemsTable">
+      <tr>
+        <th>Item Name</th>
+        <th>Quantity</th>
+        <th>Description</th>
+      </tr>
+    </table>
+
+    <div id="otherControls" class="hidden">
+      <button onclick="addOtherRow()">Add Row</button>
+    </div>
+
+    <h3>Approvals</h3>
+    <table>
+      <tr>
+        <th>Approval</th>
+        <th>Name & Signature</th>
+      </tr>
+      <tr><td>Requested By</td><td><input type="text" id="approverRequestedBy" ></td></tr>
+      <tr><td>Hod Approval</td><td><input type="text" id="approverHod" readonly></td></tr>
+      <tr><td>IT Manager's Approval</td><td><input type="text" id="approverITManager" readonly></td></tr>
+      
+    </table>
+
+    <div class="buttons">
+      <button type="button" class="back-btn" onclick="goBack()">Back</button>
+      <button type="submit" id="submitBtn">Submit</button>
+    </div>
+  </div>
+
+  <script>
+  const items = [
+    "Laptop", "Desktop", "Monitor", "Keyboard", "Mouse",
+    "Laptop Charger", "Mouse Pad", "HDMI/VGA Cable", "WiFi Card",
+    "Laptop Bag", "Screen", "Hard Disk", "Mobile", "Others"
+  ];
+
+  function autoFillDocDetails() {
+    document.getElementById("docNo").value = "4ITSFF01";
+    let revNo = localStorage.getItem("revNo") || "A00";
+    document.getElementById("revNo").value = revNo;
+    let nextRevNo = "A" + String(parseInt(revNo.slice(1)) + 1).padStart(3, '0');
+    localStorage.setItem("revNo", nextRevNo);
+  }
+
+  function toggleDetails(checkbox, id) {
+    let details = document.getElementById(id);
+    if (checkbox.checked) {
+      details.classList.remove("hidden");
+      if (id === "others") {
+        document.getElementById("otherControls").classList.remove("hidden");
+      }
+    } else {
+      details.classList.add("hidden");
+      if (id === "others") {
+        document.getElementById("otherControls").classList.add("hidden");
+      }
+    }
+  }
+
+  function addOtherRow() {
+    let table = document.getElementById("itemsTable");
+    let row = table.insertRow(-1);
+    row.innerHTML = `
+      <td><input type='text' placeholder='Specify item'></td>
+      <td><input type='number' min='1'></td>
+      <td><textarea></textarea></td>
+      <td><button onclick='deleteRow(this)'>Delete</button></td>
+    `;
+  }
+
+  function deleteRow(button) {
+    let row = button.parentNode.parentNode;
+    row.parentNode.removeChild(row);
+  }
+
+  function goBack() {
+    window.history.back();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const itemList = document.getElementById("itemList");
+    const table = document.getElementById("itemsTable");
+
+    // Dynamically build the checklist and rows
+    items.forEach(item => {
+      const id = item.replace(/\s+/g, '_').toLowerCase();
+
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "item";
+      itemDiv.innerHTML = `<input type="checkbox" onclick='toggleDetails(this, "${id}")'> ${item}`;
+      itemList.appendChild(itemDiv);
+
+      const row = table.insertRow(-1);
+      row.id = id;
+      row.className = "hidden";
+      row.innerHTML = `
+        <td>${item === "Others" ? "<input type='text' placeholder='Specify item'>" : item}</td>
+        <td><input type='number' min='1'></td>
+        <td><textarea></textarea></td>
+      `;
+    });
+
+    // SUBMIT Button Event
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+
+      const employee_name = document.getElementById("employeeName").value;
+      const department = document.querySelector("select").value;
+      const requested_date = document.querySelector("input[type='date']").value;
+      const approved_date = document.querySelectorAll("input[type='date']")[1].value;
+      const doc_no = document.getElementById("docNo").value;
+      const rev_no = document.getElementById("revNo").value;
+      const approver_requested_by = document.getElementById("approverRequestedBy").value;
+      const approver_hod = document.getElementById("approverHod").value;
+      const approver_it_manager = document.getElementById("approverITManager").value;
+  
+      const selected_items = [];
+      const rows = document.querySelectorAll("#itemsTable tr");
+
+      rows.forEach(row => {
+        if (!row.classList.contains("hidden")) {
+          const cells = row.querySelectorAll("td");
+          const item_name = cells[0]?.querySelector("input")?.value || cells[0]?.textContent.trim();
+          const quantity = cells[1]?.querySelector("input")?.value;
+          const description = cells[2]?.querySelector("textarea")?.value;
+          if (item_name && quantity) {
+            selected_items.push({ item_name, quantity, description });
+          }
+        }
+      });
+
+      const payload = {
+        employee_name,
+        department,
+        requested_date,
+        approved_date,
+        doc_no,
+        rev_no,
+        selected_items,
+        other_items: "",  // Reserved
+        approver_requested_by,
+        approver_hod,
+        approver_it_manager
+      };
+
+      try {
+        const response = await fetch("/api/submit-itasset", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (response.ok) {
+          alert("✅ Form submitted successfully!");
+          location.reload();
+        } else {
+          alert("❌ " + result.error);
+        }
+      } catch (err) {
+        console.error("Submit error:", err);
+        alert("Something went wrong!");
+      }
+    });
+  });
+  </script>
+</body>
+</html>
+

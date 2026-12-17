@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Approved Vendor List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #0052D4, #4364F7, #6FB1FC);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 80%;
+      background-color: white;
+      padding: 30px;
+      border: 3px solid #0052D4;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px #bbb;
+    }
+
+    .header {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(to right, #0052D4, #4364F7);
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 25px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 40px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    input, select {
+      padding: 10px;
+      border: 1px solid #0052D4;
+      border-radius: 5px;
+    }
+
+    .notes {
+      margin-top: 30px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .notes ul {
+      margin-top: 10px;
+      padding-left: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+    }
+
+    button {
+      padding: 10px 16px;
+      background-color: #0052D4;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #003C8F;
+    }
+
+    .back-btn {
+      background-color: #757575;
+    }
+
+    .back-btn:hover {
+      background-color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">Approved Vendor List</div>
+    <form method="POST" action="/submit-vendor" id="vendorForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Approved Vendor ID (Auto Generate)</label>
+          <input type="text" value="{{ vendor_id }}" disabled>
+          <input type="hidden" name="VendorID" value="{{ vendor_id }}">
+        </div>
+
+        <div class="form-group">
+          <label>Bank Name</label>
+          <input type="text" name="BankName" required>
+        </div>
+        <div class="form-group">
+          <label>Material Type</label>
+          <input type="text" name="MaterialType">
+        </div>
+        <div class="form-group">
+          <label>Bank Address</label>
+          <input type="text" name="BankAddress">
+        </div>
+        <div class="form-group">
+          <label>Agent / End Supplier</label>
+          <input type="text" name="AgentOrEndSupplier">
+        </div>
+        <div class="form-group">
+          <label>Bank Account No</label>
+          <input type="text" name="BankAccountNumber">
+        </div>
+        <div class="form-group">
+          <label>Vendor</label>
+          <input type="text" name="Vendor">
+        </div>
+        <div class="form-group">
+          <label>Bank IFSC / SWIFT Code</label>
+          <input type="text" name="IFSCOrSWIFTCode">
+        </div>
+        <div class="form-group">
+          <label>Vendor Address</label>
+          <input type="text" name="VendorAddress">
+        </div>
+        <div class="form-group">
+          <label>GST Details</label>
+          <input type="text" name="GSTDetails">
+        </div>
+        <div class="form-group">
+          <label>Country</label>
+          <input type="text" name="Country">
+        </div>
+        <div class="form-group">
+          <label>Local / International</label>
+          <input type="text" name="LocalOrInternational">
+        </div>
+        <div class="form-group">
+          <label>Contact Person</label>
+          <input type="text" name="ContactPerson">
+        </div>
+        <div class="form-group">
+          <label>Contact No</label>
+          <input type="text" name="ContactNumber">
+        </div>
+        <div class="form-group">
+          <label>Contact Email</label>
+          <input type="email" name="ContactEmail">
+        </div>
+      </div>
+      <div class="notes">
+        <ul>
+          <li>Need approval from Purchasing, Engineering, SQM, and QA before adding to approved vendor list.</li>
+          <li>Need <strong>Masterlist</strong>.</li>
+        </ul>
+      </div>
+      <div class="buttons">
+        <button type="button" class="back-btn" onclick="history.back()">Back</button>
+        <button type="submit">Submit</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('vendorForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch('/submit-vendor', {
+          method: 'POST',
+          body: formData
+        });
+
+        const text = await response.text();
+
+        if (response.ok) {
+          alert("✅ Vendor submitted successfully!");
+          form.reset();
+        } else {
+          alert("❌ Error: " + text);
+        }
+      } catch (err) {
+        alert("❌ Network or server error: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
