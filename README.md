@@ -105,6 +105,39 @@ Developed with a focus on **process automation, operational efficiency, transpar
 - Monitor corrective action status and closure.
 
 ---
+## 📸 Application Screenshots
+
+### 🏠 Supplier Management Dashboard
+![Supplier Management Dashboard](screenshots/01-supplier-management-dashboard.png)
+
+### 🔍 Sourcing & Supply Dashboard
+![Sourcing & Supply Dashboard](screenshots/02-sourcing-supply-dashboard.png)
+
+### 🏢 Vendor Dashboard
+![Vendor Dashboard](screenshots/03-vendor-dashboard.png)
+
+### 🛒 Purchasing System
+![Purchasing System](screenshots/04-purchasing-system.png)
+
+### 🔎 Audit System Dashboard
+![Audit System Dashboard](screenshots/05-audit-system-dashboard.png)
+
+### 📊 Supplier Scorecard Dashboard
+![Supplier Scorecard Dashboard](screenshots/06-supplier-scorecard-dashboard.png)
+
+### 📑 Supplier Part Approval
+![Supplier Part Approval](screenshots/07-supplier-part-approval.png)
+
+### 🧪 Incoming Quality Assurance (IQA)
+![Incoming Quality Assurance](screenshots/08-incoming-quality-assurance.png)
+
+### 📝 First Article Inspection (FAI)
+![First Article Inspection](screenshots/09-first-article-inspection.png)
+
+### ⚠️ Supplier Corrective Action Request (SCAR)
+![SCAR](screenshots/10-scar-dashboard.png)
+
+---
 
 ## 🚀 Key System Capabilities
 
